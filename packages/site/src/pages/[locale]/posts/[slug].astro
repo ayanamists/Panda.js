@@ -1,0 +1,78 @@
+---
+import 'katex/dist/katex.min.css';
+import { render } from 'astro:content';
+import PostDate from '../../../components/PostDate.astro';
+import TableOfContents from '../../../components/TableOfContents.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import type { Locale } from '../../../lib/i18n';
+import { getAllParsedPosts, type ParsedPost } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getAllParsedPosts();
+  return posts
+    .filter((p) => !p.entry.data.draft)
+    .map((post) => ({
+      params: { locale: post.locale, slug: post.slug },
+      props: { post },
+    }));
+}
+
+interface Props {
+  post: ParsedPost;
+}
+
+const { post } = Astro.props;
+const locale = post.locale as Locale;
+const { Content, headings } = await render(post.entry);
+const hasProofs =
+  post.entry.body?.includes('::proof{') ||
+  post.entry.body?.includes('```proof');
+---
+
+<BaseLayout locale={locale} title={post.entry.data.title}>
+  <div class="relative w-full py-16 lg:mx-auto lg:max-w-4xl lg:pt-20 lg:pb-32 bg-lightwhite dark:bg-lightblack">
+    <div class="prose dark:prose-invert mx-auto max-w-full px-8 sm:px-16 relative">
+      <header class="mb-10">
+        <h1 class="text-2xl sm:text-3xl font-heading font-bold tracking-tight text-foreground/90 leading-tight">
+          {post.entry.data.title}
+        </h1>
+        <div class="mt-3">
+          <PostDate date={post.entry.data.date} />
+        </div>
+        <div class="mt-6 h-px bg-gradient-to-r from-foreground/[0.08] via-foreground/[0.06] to-transparent" />
+      </header>
+
+      <TableOfContents headings={headings} />
+
+      <article>
+        <Content />
+      </article>
+    </div>
+  </div>
+
+  <script>
+    // Delegated copy button for Shiki code frames
+    document.addEventListener('click', async (event) => {
+      const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-copy-code]');
+      if (!btn) return;
+      const frame = btn.closest('.code-frame');
+      const code = frame?.querySelector('pre code')?.textContent ?? '';
+      const label = btn.querySelector('.code-copy-label') ?? btn;
+      try {
+        await navigator.clipboard.writeText(code.trim());
+        label.textContent = 'Copied';
+        setTimeout(() => {
+          label.textContent = 'Copy';
+        }, 1500);
+      } catch {
+        label.textContent = 'Failed';
+      }
+    });
+  </script>
+
+  {hasProofs && (
+    <script>
+      import '../../../scripts/proof-interactive.ts';
+    </script>
+  )}
+</BaseLayout>

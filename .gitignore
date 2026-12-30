@@ -10,13 +10,18 @@
 /coverage
 /test-results/
 /playwright-report/
+packages/site/test-results/
+packages/site/playwright-report/
 
-# next.js
-/.next/
+# astro & build outputs
+packages/site/.astro/
+packages/site/out/
+packages/site/dist/
 /out/
-
-# production
 /build
+
+# lean 4 lake build cache
+proofs/lean/.lake/
 
 # misc
 .DS_Store
@@ -30,14 +35,7 @@ yarn-error.log*
 # local env files
 .env*.local
 
-# vercel
-.vercel
-
 # typescript
 *.tsbuildinfo
-next-env.d.ts
-
-packages/next-example/bin/*
-packages/next-example/src/contents/index.tsx
 
 .direnv

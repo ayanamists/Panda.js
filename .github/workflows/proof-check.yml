@@ -1,0 +1,42 @@
+name: Verify Lean 4 Proofs
+on:
+  push:
+    paths:
+      - 'proofs/lean/**'
+      - 'packages/site/src/content/proofs/**'
+      - 'packages/site/scripts/proofs/**'
+      - 'packages/site/src/lib/proofs/**'
+  pull_request:
+    paths:
+      - 'proofs/lean/**'
+      - 'packages/site/src/content/proofs/**'
+      - 'packages/site/scripts/proofs/**'
+      - 'packages/site/src/lib/proofs/**'
+  workflow_dispatch:
+
+jobs:
+  check-lean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - name: Install elan & Lean 4 toolchain
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build Lean 4 proof modules
+        working-directory: proofs/lean
+        run: lake build
+
+      - name: Install JS deps & verify proof artifacts match source hashes
+        run: |
+          yarn install --frozen-lockfile
+          yarn proofs:check

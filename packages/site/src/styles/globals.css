@@ -1,0 +1,317 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * "Manuscript" palette
+ * Light — warm ivory paper, graphite ink, sage-green accent
+ * Dark  — deep charcoal, pearl-gray text, muted teal accent
+ */
+@theme {
+  --color-background: #f5f3ee;
+  --color-foreground: #2b2d30;
+  --color-primary: #5b7f6a;
+  --color-lightwhite: #faf9f6;
+  --color-lightblack: #141618;
+
+  --font-mainpage: var(--font-serif-en), Palatino, Georgia, 'Linux Libertine O', 'Noto Serif CJK SC', 'Songti SC', 'SimSun', serif;
+  --font-heading: var(--font-heading-en), Optima, 'Linux Biolinum O', Candara, 'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --font-mono: var(--font-mono-web), Mononoki, 'Mononoki Nerd Font', FiraCode, 'FiraCode Nerd Font', 'JetBrains Mono', Menlo, Monaco, monospace;
+}
+
+@layer base {
+  :root {
+    --font-serif-en: 'Crimson Pro', Palatino, Georgia, 'Linux Libertine O';
+    --font-heading-en: 'Jost', Optima, 'Linux Biolinum O', Candara;
+    --font-mono-web: 'JetBrains Mono', Menlo, Monaco, monospace;
+  }
+
+  html {
+    font-family: var(--font-serif-en), Palatino, Georgia, 'Linux Libertine O', serif;
+    scroll-padding-top: 60px;
+  }
+
+  .dark {
+    --color-background: #1a1c20;
+    --color-foreground: #c4c1b8;
+    --color-primary: #6aab8e;
+  }
+}
+
+/* Prose typography overrides matching original Manuscript style */
+.prose {
+  --tw-prose-quote-borders: #5b7f6a;
+  --tw-prose-links: #5b7f6a;
+  --tw-prose-body: #2b2d30;
+  --tw-prose-headings: #1a1c1e;
+  --tw-prose-quotes: #1a1c1e;
+  --tw-prose-bullets: #5b7f6a;
+  --tw-prose-counters: #5b7f6a;
+
+  --tw-prose-invert-quote-borders: #6aab8e;
+  --tw-prose-invert-links: #6aab8e;
+  --tw-prose-invert-body: #c4c1b8;
+  --tw-prose-invert-headings: #e0ded8;
+  --tw-prose-invert-quotes: #e0ded8;
+  --tw-prose-invert-bullets: #6aab8e;
+  --tw-prose-invert-counters: #6aab8e;
+
+  font-family: var(--prose-body-font);
+}
+
+.prose p {
+  font-family: var(--prose-body-font);
+  margin-top: 1em;
+  margin-bottom: 1em;
+  line-height: 1.7em;
+  font-size: 16px;
+}
+
+.prose li {
+  font-family: var(--prose-body-font);
+  font-size: 16px;
+}
+
+.prose li p {
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.4em;
+}
+
+.prose h2 {
+  font-family: var(--font-heading);
+  font-size: 1.875rem;
+  margin-top: 1.4em;
+  margin-bottom: 0.75em;
+}
+
+.prose h3 {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+}
+
+.prose h4 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+}
+
+.prose h5 {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+}
+
+.prose h6 {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+}
+
+.prose blockquote {
+  font-family: var(--prose-body-font);
+  font-size: 16px;
+}
+
+.prose blockquote .cjk {
+  font-style: normal;
+}
+
+.prose em,
+.prose i {
+  font-family: var(--prose-italic-font);
+}
+
+.prose em .cjk,
+.prose i .cjk {
+  font-style: normal;
+}
+
+.prose cite {
+  font-family: var(--prose-body-font);
+  font-style: normal;
+}
+
+.prose cite a {
+  text-decoration: none;
+}
+
+.prose code,
+.prose kbd,
+.prose samp {
+  font-family: var(--font-mono);
+}
+
+.prose .heading-anchor {
+  padding-right: 0.5rem;
+  text-decoration: none;
+  color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  transition: color 0.2s;
+  font-family: sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.prose .heading-anchor:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* KaTeX overflow handling */
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+/* Admonitions */
+.admonition {
+  margin-block: 1.5em;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--color-primary);
+  border-radius: 0.375rem;
+  background-color: color-mix(in srgb, var(--color-primary) 5%, transparent);
+  font-family: inherit;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+.admonition-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-heading);
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+
+.admonition-icon {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.admonition-content > :first-child {
+  margin-top: 0;
+}
+
+.admonition-content > :last-child {
+  margin-bottom: 0;
+}
+
+.admonition-content :where(p, li) {
+  line-height: inherit;
+}
+
+.admonition-content :where(em, i) {
+  font-style: italic;
+}
+
+.admonition-content :where(em, i) .cjk {
+  font-style: normal;
+}
+
+/* Footnotes & Citation bibliography */
+.prose .footnotes {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-foreground) 10%, transparent);
+  font-size: 0.9rem;
+}
+
+.prose .csl-bib-body {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-foreground) 10%, transparent);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.prose .csl-entry {
+  margin-bottom: 0.5rem;
+}
+
+/* TOC sidebar */
+.toc ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 0.75em;
+}
+
+.toc > ul {
+  padding-left: 0;
+}
+
+.toc ul li {
+  margin: 0;
+}
+
+.toc a {
+  display: block;
+  padding: 0.25em 0;
+  padding-left: 0.75em;
+  text-decoration: none;
+  border-left: 1px solid transparent;
+  color: color-mix(in srgb, var(--color-foreground, currentColor) 30%, transparent);
+  transition: color 0.3s, border-color 0.3s;
+}
+
+.toc a:hover {
+  color: color-mix(in srgb, var(--color-foreground, currentColor) 60%, transparent);
+}
+
+.toc a.active {
+  color: color-mix(in srgb, var(--color-foreground, currentColor) 85%, transparent);
+  border-left-color: color-mix(in srgb, var(--color-foreground, currentColor) 20%, transparent);
+}
+
+/* Homepage entrance animations */
+@keyframes homepage-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes homepage-rule-expand {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes homepage-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-up {
+  animation: homepage-fade-up 0.6s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.animate-rule-expand {
+  animation: homepage-rule-expand 0.8s cubic-bezier(0.23, 1, 0.32, 1) both;
+  transform-origin: left center;
+}
+
+.animate-fade-in {
+  animation: homepage-fade 0.5s ease both;
+}
+
+.delay-0 { animation-delay: 0ms; }
+.delay-1 { animation-delay: 80ms; }
+.delay-2 { animation-delay: 160ms; }
+.delay-3 { animation-delay: 260ms; }
+.delay-4 { animation-delay: 360ms; }
+.delay-5 { animation-delay: 480ms; }
+.delay-6 { animation-delay: 600ms; }
+.delay-7 { animation-delay: 740ms; }
+.delay-8 { animation-delay: 880ms; }

@@ -1,0 +1,33 @@
+---
+import optALi from './opt_a_li';
+import optAChen from './opt_a_chen';
+import optAXi from './opt_a_xi';
+import optBLi from './opt_b_li';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+const variant: 'A' | 'B' = 'B';
+const sets = {
+  A: { li: optALi, chen: optAChen, xi: optAXi },
+  B: { li: optBLi, chen: optAChen, xi: optAXi },
+};
+const s = sets[variant];
+---
+
+<span class={`inline-flex items-end gap-0.5 ${className}`} aria-label="李晨曦">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 408" class="h-[1em] w-auto" aria-hidden="true" role="img">
+    <title>李</title>
+    <path d={s.li} fill="currentColor" fill-rule="evenodd" />
+  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 408" class="h-[1em] w-auto" aria-hidden="true" role="img">
+    <title>晨</title>
+    <path d={s.chen} fill="currentColor" fill-rule="evenodd" />
+  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 370" class="h-[1em] w-auto -translate-y-[0.06em] scale-105" aria-hidden="true" role="img">
+    <title>曦</title>
+    <path d={s.xi} fill="currentColor" fill-rule="evenodd" />
+  </svg>
+</span>

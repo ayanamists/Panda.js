@@ -1,0 +1,21 @@
+---
+interface Props {
+  date: Date | string;
+  compact?: boolean;
+}
+
+const { date, compact = false } = Astro.props;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const d = date instanceof Date ? date : new Date(date);
+const day = d.getUTCDate();
+const month = MONTHS[d.getUTCMonth()];
+const year = d.getUTCFullYear();
+const formatted = compact ? `${month} ${day}` : `${day} ${month} ${year}`;
+---
+
+<time
+  datetime={d.toISOString().slice(0, 10)}
+  class="text-[13px] text-foreground/35 font-heading tracking-wide tabular-nums"
+>
+  {formatted}
+</time>

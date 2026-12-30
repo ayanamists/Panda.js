@@ -1,0 +1,11 @@
+name = "blog_proofs"
+version = "0.1.0"
+defaultTargets = ["BlogProofs"]
+
+[[require]]
+name = "subverso"
+git = "https://github.com/leanprover/subverso.git"
+rev = "main"
+
+[[lean_lib]]
+name = "BlogProofs"

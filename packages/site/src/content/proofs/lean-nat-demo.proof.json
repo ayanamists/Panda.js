@@ -1,0 +1,984 @@
+{
+  "schemaVersion": 1,
+  "prover": "lean4",
+  "version": "Lean 4.18.0",
+  "sourcePath": "proofs/lean/BlogProofs/NatArithmetic.lean",
+  "sourceHash": "e2bbef411e24eb570c1a6cb3a30ceeed427599b02fd6ae0adbda4fc0bff5ee1b",
+  "chunks": {
+    "full": {
+      "raw": "namespace BlogProofs\n\ntheorem my_add_zero (n : Nat) : n + 0 = n := by\n  rfl\n\ntheorem my_add_comm (n m : Nat) : n + m = m + n := by\n  induction n with\n  | zero =>\n    simp [Nat.zero_add]\n  | succ k ih =>\n    rw [Nat.succ_add, ih, Nat.add_succ]\n\n#check my_add_comm\n\nend BlogProofs",
+      "tokens": [
+        {
+          "text": "namespace",
+          "kind": "keyword",
+          "hover": "Opens a namespace scope."
+        },
+        {
+          "text": " ",
+          "kind": "plain"
+        },
+        {
+          "text": "BlogProofs",
+          "kind": "func"
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "theorem",
+          "kind": "keyword",
+          "hover": "Declares a theorem."
+        },
+        {
+          "text": " ",
+          "kind": "plain"
+        },
+        {
+          "text": "my_add_zero",
+          "kind": "func",
+          "defId": "def-BlogProofs.my_add_zero",
+          "hover": "BlogProofs.my_add_zero (n : Nat) : n + 0 = n"
+        },
+        {
+          "text": " (",
+          "kind": "plain"
+        },
+        {
+          "text": "n",
+          "kind": "bound",
+          "hover": "n : Nat"
+        },
+        {
+          "text": " : ",
+          "kind": "plain"
+        },
+        {
+          "text": "Nat",
+          "kind": "type",
+          "hover": "Nat : Type\n\nThe type of natural numbers, starting at zero."
+        },
+        {
+          "text": ") : ",
+          "kind": "plain"
+        },
+        {
+          "text": "n",
+          "kind": "bound",
+          "hover": "n : Nat"
+        },
+        {
+          "text": " + 0 = ",
+          "kind": "plain"
+        },
+        {
+          "text": "n",
+          "kind": "bound",
+          "hover": "n : Nat"
+        },
+        {
+          "text": " := ",
+          "kind": "plain"
+        },
+        {
+          "text": "by",
+          "kind": "keyword",
+          "hover": "Enters tactic mode."
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "  ",
+          "kind": "plain"
+        },
+        {
+          "text": "rfl",
+          "kind": "keyword",
+          "hover": "Closes goals of the form `a = a` by definitional equality.",
+          "stateId": 0
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "theorem",
+          "kind": "keyword",
+          "hover": "Declares a theorem."
+        },
+        {
+          "text": " ",
+          "kind": "plain"
+        },
+        {
+          "text": "my_add_comm",
+          "kind": "func",
+          "defId": "def-BlogProofs.my_add_comm",
+          "hover": "BlogProofs.my_add_comm (n m : Nat) : n + m = m + n"
+        },
+        {
+          "text": " (",
+          "kind": "plain"
+        },
+        {
+          "text": "n",
+          "kind": "bound",
+          "hover": "n : Nat"
+        },
+        {
+          "text": " ",
+          "kind": "plain"
+        },
+        {
+          "text": "m",
+          "kind": "bound",
+          "hover": "m : Nat"
+        },
+        {
+          "text": " : ",
+          "kind": "plain"
+        },
+        {
+          "text": "Nat",
+          "kind": "type",
+          "hover": "Nat : Type\n\nThe type of natural numbers, starting at zero."
+        },
+        {
+          "text": ") : ",
+          "kind": "plain"
+        },
+        {
+          "text": "n",
+          "kind": "bound",
+          "hover": "n : Nat"
+        },
+        {
+          "text": " + ",
+          "kind": "plain"
+        },
+        {
+          "text": "m",
+          "kind": "bound",
+          "hover": "m : Nat"
+        },
+        {
+          "text": " = ",
+          "kind": "plain"
+        },
+        {
+          "text": "m",
+          "kind": "bound",
+          "hover": "m : Nat"
+        },
+        {
+          "text": " + ",
+          "kind": "plain"
+        },
+        {
+          "text": "n",
+          "kind": "bound",
+          "hover": "n : Nat"
+        },
+        {
+          "text": " := ",
+          "kind": "plain"
+        },
+        {
+          "text": "by",
+          "kind": "keyword",
+          "hover": "Enters tactic mode."
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "  ",
+          "kind": "plain"
+        },
+        {
+          "text": "induction",
+          "kind": "keyword",
+          "hover": "Performs structural induction on `n`.",
+          "stateId": 1
+        },
+        {
+          "text": " ",
+          "kind": "plain",
+          "stateId": 1
+        },
+        {
+          "text": "n",
+          "kind": "bound",
+          "hover": "n : Nat",
+          "stateId": 1
+        },
+        {
+          "text": " ",
+          "kind": "plain",
+          "stateId": 1
+        },
+        {
+          "text": "with",
+          "kind": "keyword",
+          "stateId": 1
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "  | ",
+          "kind": "plain"
+        },
+        {
+          "text": "zero",
+          "kind": "ctor",
+          "hover": "Nat.zero : Nat"
+        },
+        {
+          "text": " =>",
+          "kind": "plain"
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "    ",
+          "kind": "plain"
+        },
+        {
+          "text": "simp",
+          "kind": "keyword",
+          "hover": "Simplifies the goal using rewrite lemmas.",
+          "stateId": 2
+        },
+        {
+          "text": " [",
+          "kind": "plain",
+          "stateId": 2
+        },
+        {
+          "text": "Nat.zero_add",
+          "kind": "func",
+          "hover": "Nat.zero_add (n : Nat) : 0 + n = n",
+          "stateId": 2
+        },
+        {
+          "text": "]",
+          "kind": "plain",
+          "stateId": 2
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "  | ",
+          "kind": "plain"
+        },
+        {
+          "text": "succ",
+          "kind": "ctor",
+          "hover": "Nat.succ : Nat → Nat"
+        },
+        {
+          "text": " ",
+          "kind": "plain"
+        },
+        {
+          "text": "k",
+          "kind": "bound",
+          "hover": "k : Nat"
+        },
+        {
+          "text": " ",
+          "kind": "plain"
+        },
+        {
+          "text": "ih",
+          "kind": "bound",
+          "hover": "ih : k + m = m + k"
+        },
+        {
+          "text": " =>",
+          "kind": "plain"
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "    ",
+          "kind": "plain"
+        },
+        {
+          "text": "rw",
+          "kind": "keyword",
+          "hover": "Rewrites the goal using equations left-to-right.",
+          "stateId": 3
+        },
+        {
+          "text": " [",
+          "kind": "plain",
+          "stateId": 3
+        },
+        {
+          "text": "Nat.succ_add",
+          "kind": "func",
+          "hover": "Nat.succ_add (n m : Nat) : n.succ + m = (n + m).succ",
+          "stateId": 3
+        },
+        {
+          "text": ", ",
+          "kind": "plain",
+          "stateId": 3
+        },
+        {
+          "text": "ih",
+          "kind": "bound",
+          "hover": "ih : k + m = m + k",
+          "stateId": 3
+        },
+        {
+          "text": ", ",
+          "kind": "plain",
+          "stateId": 3
+        },
+        {
+          "text": "Nat.add_succ",
+          "kind": "func",
+          "hover": "Nat.add_succ (n m : Nat) : n + m.succ = (n + m).succ",
+          "stateId": 3
+        },
+        {
+          "text": "]",
+          "kind": "plain",
+          "stateId": 3
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "#check",
+          "kind": "keyword",
+          "stateId": 4
+        },
+        {
+          "text": " ",
+          "kind": "plain",
+          "stateId": 4
+        },
+        {
+          "text": "my_add_comm",
+          "kind": "func",
+          "hover": "BlogProofs.my_add_comm (n m : Nat) : n + m = m + n",
+          "stateId": 4
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "end",
+          "kind": "keyword"
+        },
+        {
+          "text": " ",
+          "kind": "plain"
+        },
+        {
+          "text": "BlogProofs",
+          "kind": "func"
+        }
+      ],
+      "states": [
+        {
+          "tactic": "rfl",
+          "goals": [
+            {
+              "goalPrefix": "⊢ ",
+              "hypotheses": [
+                {
+                  "names": [
+                    "n"
+                  ],
+                  "type": "Nat"
+                }
+              ],
+              "conclusion": "n + 0 = n"
+            }
+          ],
+          "messages": [],
+          "line": 4
+        },
+        {
+          "tactic": "induction n with",
+          "goals": [
+            {
+              "goalPrefix": "⊢ ",
+              "hypotheses": [
+                {
+                  "names": [
+                    "n",
+                    "m"
+                  ],
+                  "type": "Nat"
+                }
+              ],
+              "conclusion": "n + m = m + n"
+            }
+          ],
+          "messages": [],
+          "line": 7
+        },
+        {
+          "tactic": "simp [Nat.zero_add]",
+          "goals": [
+            {
+              "name": "zero",
+              "goalPrefix": "⊢ ",
+              "hypotheses": [
+                {
+                  "names": [
+                    "m"
+                  ],
+                  "type": "Nat"
+                }
+              ],
+              "conclusion": "0 + m = m + 0"
+            }
+          ],
+          "messages": [],
+          "line": 9
+        },
+        {
+          "tactic": "rw [Nat.succ_add, ih, Nat.add_succ]",
+          "goals": [
+            {
+              "name": "succ",
+              "goalPrefix": "⊢ ",
+              "hypotheses": [
+                {
+                  "names": [
+                    "m",
+                    "k"
+                  ],
+                  "type": "Nat"
+                },
+                {
+                  "names": [
+                    "ih"
+                  ],
+                  "type": "k + m = m + k"
+                }
+              ],
+              "conclusion": "k + 1 + m = m + (k + 1)"
+            }
+          ],
+          "messages": [],
+          "line": 11
+        },
+        {
+          "tactic": "#check my_add_comm",
+          "goals": [],
+          "messages": [
+            {
+              "severity": "info",
+              "text": "BlogProofs.my_add_comm (n m : Nat) : n + m = m + n"
+            }
+          ],
+          "line": 13
+        }
+      ],
+      "playgroundCode": "namespace BlogProofs\n\ntheorem my_add_zero (n : Nat) : n + 0 = n := by\n  rfl\n\ntheorem my_add_comm (n m : Nat) : n + m = m + n := by\n  induction n with\n  | zero =>\n    simp [Nat.zero_add]\n  | succ k ih =>\n    rw [Nat.succ_add, ih, Nat.add_succ]\n\n#check my_add_comm\n\nend BlogProofs"
+    },
+    "add-zero": {
+      "raw": "theorem my_add_zero (n : Nat) : n + 0 = n := by\n  rfl",
+      "tokens": [
+        {
+          "text": "theorem",
+          "kind": "keyword",
+          "hover": "Declares a theorem."
+        },
+        {
+          "text": " ",
+          "kind": "plain"
+        },
+        {
+          "text": "my_add_zero",
+          "kind": "func",
+          "defId": "def-BlogProofs.my_add_zero",
+          "hover": "BlogProofs.my_add_zero (n : Nat) : n + 0 = n"
+        },
+        {
+          "text": " (",
+          "kind": "plain"
+        },
+        {
+          "text": "n",
+          "kind": "bound",
+          "hover": "n : Nat"
+        },
+        {
+          "text": " : ",
+          "kind": "plain"
+        },
+        {
+          "text": "Nat",
+          "kind": "type",
+          "hover": "Nat : Type\n\nThe type of natural numbers, starting at zero."
+        },
+        {
+          "text": ") : ",
+          "kind": "plain"
+        },
+        {
+          "text": "n",
+          "kind": "bound",
+          "hover": "n : Nat"
+        },
+        {
+          "text": " + 0 = ",
+          "kind": "plain"
+        },
+        {
+          "text": "n",
+          "kind": "bound",
+          "hover": "n : Nat"
+        },
+        {
+          "text": " := ",
+          "kind": "plain"
+        },
+        {
+          "text": "by",
+          "kind": "keyword",
+          "hover": "Enters tactic mode."
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "  ",
+          "kind": "plain"
+        },
+        {
+          "text": "rfl",
+          "kind": "keyword",
+          "hover": "Closes goals of the form `a = a` by definitional equality.",
+          "stateId": 0
+        }
+      ],
+      "states": [
+        {
+          "tactic": "rfl",
+          "goals": [
+            {
+              "goalPrefix": "⊢ ",
+              "hypotheses": [
+                {
+                  "names": [
+                    "n"
+                  ],
+                  "type": "Nat"
+                }
+              ],
+              "conclusion": "n + 0 = n"
+            }
+          ],
+          "messages": [],
+          "line": 2
+        }
+      ],
+      "playgroundCode": "namespace BlogProofs\n\ntheorem my_add_zero (n : Nat) : n + 0 = n := by\n  rfl\n\ntheorem my_add_comm (n m : Nat) : n + m = m + n := by\n  induction n with\n  | zero =>\n    simp [Nat.zero_add]\n  | succ k ih =>\n    rw [Nat.succ_add, ih, Nat.add_succ]\n\n#check my_add_comm\n\nend BlogProofs"
+    },
+    "add-comm": {
+      "raw": "theorem my_add_comm (n m : Nat) : n + m = m + n := by\n  induction n with\n  | zero =>\n    simp [Nat.zero_add]\n  | succ k ih =>\n    rw [Nat.succ_add, ih, Nat.add_succ]",
+      "tokens": [
+        {
+          "text": "theorem",
+          "kind": "keyword",
+          "hover": "Declares a theorem."
+        },
+        {
+          "text": " ",
+          "kind": "plain"
+        },
+        {
+          "text": "my_add_comm",
+          "kind": "func",
+          "defId": "def-BlogProofs.my_add_comm",
+          "hover": "BlogProofs.my_add_comm (n m : Nat) : n + m = m + n"
+        },
+        {
+          "text": " (",
+          "kind": "plain"
+        },
+        {
+          "text": "n",
+          "kind": "bound",
+          "hover": "n : Nat"
+        },
+        {
+          "text": " ",
+          "kind": "plain"
+        },
+        {
+          "text": "m",
+          "kind": "bound",
+          "hover": "m : Nat"
+        },
+        {
+          "text": " : ",
+          "kind": "plain"
+        },
+        {
+          "text": "Nat",
+          "kind": "type",
+          "hover": "Nat : Type\n\nThe type of natural numbers, starting at zero."
+        },
+        {
+          "text": ") : ",
+          "kind": "plain"
+        },
+        {
+          "text": "n",
+          "kind": "bound",
+          "hover": "n : Nat"
+        },
+        {
+          "text": " + ",
+          "kind": "plain"
+        },
+        {
+          "text": "m",
+          "kind": "bound",
+          "hover": "m : Nat"
+        },
+        {
+          "text": " = ",
+          "kind": "plain"
+        },
+        {
+          "text": "m",
+          "kind": "bound",
+          "hover": "m : Nat"
+        },
+        {
+          "text": " + ",
+          "kind": "plain"
+        },
+        {
+          "text": "n",
+          "kind": "bound",
+          "hover": "n : Nat"
+        },
+        {
+          "text": " := ",
+          "kind": "plain"
+        },
+        {
+          "text": "by",
+          "kind": "keyword",
+          "hover": "Enters tactic mode."
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "  ",
+          "kind": "plain"
+        },
+        {
+          "text": "induction",
+          "kind": "keyword",
+          "hover": "Performs structural induction on `n`.",
+          "stateId": 0
+        },
+        {
+          "text": " ",
+          "kind": "plain",
+          "stateId": 0
+        },
+        {
+          "text": "n",
+          "kind": "bound",
+          "hover": "n : Nat",
+          "stateId": 0
+        },
+        {
+          "text": " ",
+          "kind": "plain",
+          "stateId": 0
+        },
+        {
+          "text": "with",
+          "kind": "keyword",
+          "stateId": 0
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "  | ",
+          "kind": "plain"
+        },
+        {
+          "text": "zero",
+          "kind": "ctor",
+          "hover": "Nat.zero : Nat"
+        },
+        {
+          "text": " =>",
+          "kind": "plain"
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "    ",
+          "kind": "plain"
+        },
+        {
+          "text": "simp",
+          "kind": "keyword",
+          "hover": "Simplifies the goal using rewrite lemmas.",
+          "stateId": 1
+        },
+        {
+          "text": " [",
+          "kind": "plain",
+          "stateId": 1
+        },
+        {
+          "text": "Nat.zero_add",
+          "kind": "func",
+          "hover": "Nat.zero_add (n : Nat) : 0 + n = n",
+          "stateId": 1
+        },
+        {
+          "text": "]",
+          "kind": "plain",
+          "stateId": 1
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "  | ",
+          "kind": "plain"
+        },
+        {
+          "text": "succ",
+          "kind": "ctor",
+          "hover": "Nat.succ : Nat → Nat"
+        },
+        {
+          "text": " ",
+          "kind": "plain"
+        },
+        {
+          "text": "k",
+          "kind": "bound",
+          "hover": "k : Nat"
+        },
+        {
+          "text": " ",
+          "kind": "plain"
+        },
+        {
+          "text": "ih",
+          "kind": "bound",
+          "hover": "ih : k + m = m + k"
+        },
+        {
+          "text": " =>",
+          "kind": "plain"
+        },
+        {
+          "text": "\n",
+          "kind": "plain"
+        },
+        {
+          "text": "    ",
+          "kind": "plain"
+        },
+        {
+          "text": "rw",
+          "kind": "keyword",
+          "hover": "Rewrites the goal using equations left-to-right.",
+          "stateId": 2
+        },
+        {
+          "text": " [",
+          "kind": "plain",
+          "stateId": 2
+        },
+        {
+          "text": "Nat.succ_add",
+          "kind": "func",
+          "hover": "Nat.succ_add (n m : Nat) : n.succ + m = (n + m).succ",
+          "stateId": 2
+        },
+        {
+          "text": ", ",
+          "kind": "plain",
+          "stateId": 2
+        },
+        {
+          "text": "ih",
+          "kind": "bound",
+          "hover": "ih : k + m = m + k",
+          "stateId": 2
+        },
+        {
+          "text": ", ",
+          "kind": "plain",
+          "stateId": 2
+        },
+        {
+          "text": "Nat.add_succ",
+          "kind": "func",
+          "hover": "Nat.add_succ (n m : Nat) : n + m.succ = (n + m).succ",
+          "stateId": 2
+        },
+        {
+          "text": "]",
+          "kind": "plain",
+          "stateId": 2
+        }
+      ],
+      "states": [
+        {
+          "tactic": "induction n with",
+          "goals": [
+            {
+              "goalPrefix": "⊢ ",
+              "hypotheses": [
+                {
+                  "names": [
+                    "n",
+                    "m"
+                  ],
+                  "type": "Nat"
+                }
+              ],
+              "conclusion": "n + m = m + n"
+            }
+          ],
+          "messages": [],
+          "line": 2
+        },
+        {
+          "tactic": "simp [Nat.zero_add]",
+          "goals": [
+            {
+              "name": "zero",
+              "goalPrefix": "⊢ ",
+              "hypotheses": [
+                {
+                  "names": [
+                    "m"
+                  ],
+                  "type": "Nat"
+                }
+              ],
+              "conclusion": "0 + m = m + 0"
+            }
+          ],
+          "messages": [],
+          "line": 4
+        },
+        {
+          "tactic": "rw [Nat.succ_add, ih, Nat.add_succ]",
+          "goals": [
+            {
+              "name": "succ",
+              "goalPrefix": "⊢ ",
+              "hypotheses": [
+                {
+                  "names": [
+                    "m",
+                    "k"
+                  ],
+                  "type": "Nat"
+                },
+                {
+                  "names": [
+                    "ih"
+                  ],
+                  "type": "k + m = m + k"
+                }
+              ],
+              "conclusion": "k + 1 + m = m + (k + 1)"
+            }
+          ],
+          "messages": [],
+          "line": 6
+        }
+      ],
+      "playgroundCode": "namespace BlogProofs\n\ntheorem my_add_zero (n : Nat) : n + 0 = n := by\n  rfl\n\ntheorem my_add_comm (n m : Nat) : n + m = m + n := by\n  induction n with\n  | zero =>\n    simp [Nat.zero_add]\n  | succ k ih =>\n    rw [Nat.succ_add, ih, Nat.add_succ]\n\n#check my_add_comm\n\nend BlogProofs"
+    },
+    "check-demo": {
+      "raw": "#check my_add_comm",
+      "tokens": [
+        {
+          "text": "#check",
+          "kind": "keyword",
+          "stateId": 0
+        },
+        {
+          "text": " ",
+          "kind": "plain",
+          "stateId": 0
+        },
+        {
+          "text": "my_add_comm",
+          "kind": "func",
+          "hover": "BlogProofs.my_add_comm (n m : Nat) : n + m = m + n",
+          "stateId": 0
+        }
+      ],
+      "states": [
+        {
+          "tactic": "#check my_add_comm",
+          "goals": [],
+          "messages": [
+            {
+              "severity": "info",
+              "text": "BlogProofs.my_add_comm (n m : Nat) : n + m = m + n"
+            }
+          ],
+          "line": 1
+        }
+      ],
+      "playgroundCode": "namespace BlogProofs\n\ntheorem my_add_zero (n : Nat) : n + 0 = n := by\n  rfl\n\ntheorem my_add_comm (n m : Nat) : n + m = m + n := by\n  induction n with\n  | zero =>\n    simp [Nat.zero_add]\n  | succ k ih =>\n    rw [Nat.succ_add, ih, Nat.add_succ]\n\n#check my_add_comm\n\nend BlogProofs"
+    }
+  }
+}

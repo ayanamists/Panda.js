@@ -1,0 +1,248 @@
+---
+import { getMessages, LANG_OPTIONS, normalizeRoutePath, switchLocalePath, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+}
+
+const { locale, currentPath } = Astro.props;
+const messages = getMessages(locale);
+
+const cleanPath = normalizeRoutePath(currentPath);
+const isHome = cleanPath === `/${locale}`;
+const isBlog = cleanPath.startsWith(`/${locale}/posts`);
+const isFavorites = cleanPath.includes('/favorites');
+
+function navLinkClass(highlight: boolean) {
+  const base =
+    'relative font-heading text-[12.5px] tracking-[0.08em] uppercase transition-colors duration-300';
+  const state = highlight
+    ? 'text-foreground/90'
+    : 'text-foreground/35 hover:text-foreground/65';
+  return `${base} ${state}`;
+}
+---
+
+<nav class="sticky top-0 z-50 bg-background/85 backdrop-blur-md">
+  <div class="max-w-3xl mx-auto h-11 px-6 flex items-center justify-between">
+    {/* Left: Monogram + navigation links */}
+    <div class="flex items-center">
+      <a
+        href={`/${locale}`}
+        aria-label="Home"
+        class="group relative flex items-center justify-center w-7 h-7"
+      >
+        <span class="absolute inset-0 rounded-full border border-foreground/0 group-hover:border-foreground/10 transition-all duration-300 scale-90 group-hover:scale-100" />
+        <span class="font-serif italic text-[15px] text-primary/60 group-hover:text-primary transition-colors duration-300 select-none">
+          λ
+        </span>
+      </a>
+
+      <div class="ml-5 flex items-center gap-3 leading-none">
+        <a href={`/${locale}`} class={navLinkClass(isHome)}>
+          {messages.Navbar.main}
+          <span
+            class={`absolute -bottom-1 left-0 h-px bg-primary/50 transition-all duration-300 ${
+              isHome ? 'w-full' : 'w-0'
+            }`}
+          />
+        </a>
+        <span class="text-[10px] text-foreground/15 select-none" aria-hidden="true">·</span>
+
+        <a href={`/${locale}/posts`} class={navLinkClass(isBlog)}>
+          {messages.Navbar.blog}
+          <span
+            class={`absolute -bottom-1 left-0 h-px bg-primary/50 transition-all duration-300 ${
+              isBlog ? 'w-full' : 'w-0'
+            }`}
+          />
+        </a>
+        <span class="text-[10px] text-foreground/15 select-none" aria-hidden="true">·</span>
+
+        {/* Garden dropdown */}
+        <div class="relative inline-flex items-center" data-nav-menu data-align="center">
+          <button
+            type="button"
+            class="inline-flex items-center appearance-none border-0 bg-transparent p-0 m-0 font-inherit text-[length:inherit] leading-[inherit] tracking-[inherit] cursor-pointer"
+            aria-label={messages.Navbar.favorites}
+            aria-haspopup="menu"
+            aria-expanded="false"
+            data-nav-trigger
+          >
+            <span class={navLinkClass(isFavorites)}>
+              {messages.Navbar.favorites}
+              <span
+                class={`absolute -bottom-1 left-0 h-px bg-primary/50 transition-all duration-300 ${
+                  isFavorites ? 'w-full' : 'w-0'
+                }`}
+              />
+            </span>
+          </button>
+          <template data-nav-menu-items>
+            <a
+              role="menuitem"
+              href={`/${locale}/favorites/mottos`}
+              class="block px-3 py-1.5 text-center text-[13px] text-foreground/60 hover:bg-foreground/[0.04] hover:text-foreground"
+            >
+              {messages.Favorites.mottos}
+            </a>
+          </template>
+        </div>
+
+        <span class="text-[10px] text-foreground/15 select-none" aria-hidden="true">·</span>
+
+        <a
+          href="https://wiki.ayayaya.org"
+          target="_blank"
+          rel="noopener noreferrer"
+          class={`${navLinkClass(false)} group`}
+        >
+          Wiki
+          <span class="text-[9px] ml-0.5 opacity-30 group-hover:opacity-50 transition-opacity duration-300">↗</span>
+          <span class="absolute -bottom-1 left-0 h-px bg-primary/50 transition-all duration-300 w-0" />
+        </a>
+      </div>
+    </div>
+
+    {/* Right: Language & Theme utilities */}
+    <div class="flex items-center gap-1.5">
+      <div class="relative inline-flex items-center" data-nav-menu data-align="right">
+        <button
+          type="button"
+          class="inline-flex items-center appearance-none border-0 bg-transparent p-0 m-0 cursor-pointer"
+          aria-label="Select Language"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          data-nav-trigger
+        >
+          <span class="block p-1 text-foreground/30 transition-colors duration-200 hover:text-foreground/60">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-[14px] h-[14px]" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="48" y1="112" x2="336" y2="112" />
+              <line x1="192" y1="64" x2="192" y2="112" />
+              <polyline points="272 448 368 224 464 448" />
+              <line x1="301.5" y1="384" x2="434.5" y2="384" />
+              <path d="M281.3 112S257 206 199 277 80 384 80 384" />
+              <path d="M256 336s-35-27-72-75-56-85-56-85" />
+            </svg>
+          </span>
+        </button>
+        <template data-nav-menu-items>
+          {LANG_OPTIONS.map((item) => (
+            <a
+              role="menuitem"
+              href={switchLocalePath(cleanPath, item.value)}
+              class="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground/60 hover:bg-foreground/[0.04] hover:text-foreground"
+              aria-label={`Select Language ${item.name}`}
+            >
+              <span>{item.icon}</span>
+              <span>{item.name}</span>
+            </a>
+          ))}
+        </template>
+      </div>
+
+      <button
+        type="button"
+        aria-label="Theme Switch"
+        data-theme-toggle
+        class="text-foreground/30 hover:text-foreground/60 transition-colors duration-200 p-1 cursor-pointer"
+      >
+        <span class="block w-[14px] h-[14px] dark:hidden">
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="w-full h-full" fill="currentColor">
+            <path d="M21.53 15.93c-.16-.27-.61-.69-1.73-.49a8.46 8.46 0 01-1.88.13 8.409 8.409 0 01-5.91-2.82 8.068 8.068 0 01-1.44-8.66c.44-1.01.13-1.54-.09-1.76s-.77-.55-1.83-.11a10.318 10.318 0 00-6.32 10.21 10.475 10.475 0 007.04 8.99 10 10 0 002.89.55c.16.01.32.02.48.02a10.5 10.5 0 008.47-4.27c.67-.93.49-1.519.32-1.79z" />
+          </svg>
+        </span>
+        <span class="hidden w-[14px] h-[14px] dark:block">
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="w-full h-full" fill="currentColor">
+            <path d="M19 12a7 7 0 11-7-7 7 7 0 017 7z" />
+            <path d="M12 22.96a.969.969 0 01-1-.96v-.08a1 1 0 012 0 1.038 1.038 0 01-1 1.04zm7.14-2.82a1.024 1.024 0 01-.71-.29l-.13-.13a1 1 0 011.41-1.41l.13.13a1 1 0 010 1.41.984.984 0 01-.7.29zm-14.28 0a1.024 1.024 0 01-.71-.29 1 1 0 010-1.41l.13-.13a1 1 0 011.41 1.41l-.13.13a.984.984 0 01-.7.29zM22 13h-.08a1 1 0 010-2 1.038 1.038 0 011.04 1 .969.969 0 01-.96 1zM2.08 13H2a1 1 0 010-2 1.038 1.038 0 011.04 1 .969.969 0 01-.96 1zm16.93-7.01a1.024 1.024 0 01-.71-.29 1 1 0 010-1.41l.13-.13a1 1 0 011.41 1.41l-.13.13a.984.984 0 01-.7.29zm-14.02 0a1.024 1.024 0 01-.71-.29l-.13-.14a1 1 0 011.41-1.41l.13.13a1 1 0 010 1.41.97.97 0 01-.7.3zM12 3.04a.969.969 0 01-1-.96V2a1 1 0 012 0 1.038 1.038 0 01-1 1.04z" />
+          </svg>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div class="h-px max-w-3xl mx-auto bg-gradient-to-r from-transparent via-foreground/[0.08] to-transparent" />
+</nav>
+
+<script>
+  // Theme switcher
+  const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  themeBtn?.addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    try {
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    } catch {}
+  });
+
+  // Lightweight accessible dropdown menus (Garden & Language Switcher)
+  let openMenuEl: HTMLElement | null = null;
+  let openTrigger: HTMLButtonElement | null = null;
+
+  const closeMenu = () => {
+    if (openMenuEl) {
+      openMenuEl.remove();
+      openMenuEl = null;
+    }
+    if (openTrigger) {
+      openTrigger.setAttribute('aria-expanded', 'false');
+      openTrigger = null;
+    }
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-nav-menu]').forEach((container) => {
+    const trigger = container.querySelector<HTMLButtonElement>('[data-nav-trigger]');
+    const tpl = container.querySelector<HTMLTemplateElement>('[data-nav-menu-items]');
+    const align = container.dataset.align || 'center';
+    if (!trigger || !tpl) return;
+
+    const place = (menu: HTMLElement) => {
+      const box = trigger.getBoundingClientRect();
+      const left =
+        align === 'right' ? box.right
+        : align === 'left' ? box.left
+        : box.left + box.width / 2;
+      menu.style.top = `${box.bottom + 8}px`;
+      menu.style.left = `${left}px`;
+      menu.style.transform =
+        align === 'right' ? 'translateX(-100%)'
+        : align === 'left' ? 'none'
+        : 'translateX(-50%)';
+    };
+
+    trigger.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const wasSame = openTrigger === trigger;
+      closeMenu();
+      if (wasSame) return;
+
+      const menu = document.createElement('div');
+      menu.setAttribute('role', 'menu');
+      menu.className =
+        'fixed z-50 min-w-max whitespace-nowrap rounded-md border border-foreground/[0.06] bg-background py-1 shadow-sm shadow-foreground/[0.04]';
+      menu.appendChild(tpl.content.cloneNode(true));
+      place(menu);
+      document.body.appendChild(menu);
+
+      trigger.setAttribute('aria-expanded', 'true');
+      openMenuEl = menu;
+      openTrigger = trigger;
+    });
+  });
+
+  document.addEventListener('pointerdown', (event) => {
+    if (!openMenuEl) return;
+    const target = event.target as Node;
+    if (!openMenuEl.contains(target) && !openTrigger?.contains(target)) {
+      closeMenu();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMenu();
+  });
+
+  window.addEventListener('resize', closeMenu);
+  window.addEventListener('scroll', closeMenu, true);
+</script>

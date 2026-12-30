@@ -1,0 +1,100 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const items = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+
+interface TocNode {
+  slug: string;
+  text: string;
+  depth: number;
+  children: TocNode[];
+}
+
+function buildTree(flat: MarkdownHeading[]): TocNode[] {
+  const root: TocNode[] = [];
+  const stack: TocNode[] = [];
+  for (const h of flat) {
+    const node: TocNode = { slug: h.slug, text: h.text.replace(/^§\s*/, ''), depth: h.depth, children: [] };
+    while (stack.length > 0 && stack[stack.length - 1].depth >= node.depth) {
+      stack.pop();
+    }
+    if (stack.length === 0) {
+      root.push(node);
+    } else {
+      stack[stack.length - 1].children.push(node);
+    }
+    stack.push(node);
+  }
+  return root;
+}
+
+const tree = buildTree(items);
+---
+
+{tree.length > 0 && (
+  <div class="xl:absolute xl:-right-8 mt-2">
+    <div class="xl:fixed xl:max-w-xs">
+      <nav class="toc font-heading text-[12px]" aria-label="Table of contents">
+        <ul>
+          {tree.map((node) => (
+            <li>
+              <a id={`toc-${node.slug}`} href={`#${node.slug}`}>{node.text}</a>
+              {node.children.length > 0 && (
+                <ul>
+                  {node.children.map((child) => (
+                    <li>
+                      <a id={`toc-${child.slug}`} href={`#${child.slug}`}>{child.text}</a>
+                      {child.children.length > 0 && (
+                        <ul>
+                          {child.children.map((grand) => (
+                            <li>
+                              <a id={`toc-${grand.slug}`} href={`#${grand.slug}`}>{grand.text}</a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </div>
+)}
+
+<script>
+  const headings = Array.from(document.querySelectorAll<HTMLElement>('article h2, article h3, article h4'));
+  if (headings.length > 0) {
+    let activeId: string | null = null;
+    let raf = 0;
+
+    const update = () => {
+      const threshold = window.innerHeight / 4;
+      let next: string | null = null;
+      for (const h of headings) {
+        if (h.getBoundingClientRect().top > threshold) break;
+        if (h.id) next = h.id;
+      }
+      if (next === activeId) return;
+      if (activeId) document.getElementById(`toc-${activeId}`)?.classList.remove('active');
+      activeId = next;
+      if (activeId) document.getElementById(`toc-${activeId}`)?.classList.add('active');
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+</script>

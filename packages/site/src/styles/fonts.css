@@ -1,0 +1,16 @@
+/* Language-specific prose font stacks:
+   English uses serif/italic; CJK italics switch to 楷体 (KaiTi) / Kyokasho. */
+html[lang="zh-cn"] {
+  --prose-body-font: var(--font-serif-en), Palatino, Georgia, 'Linux Libertine O', 'Noto Serif CJK SC', 'Songti SC', 'SimSun', serif;
+  --prose-italic-font: var(--font-serif-en), Palatino, Georgia, 'Linux Libertine O', 'KaiTi', 'STKaiti', 'AR PL UKai CN', serif;
+}
+
+html[lang="ja"] {
+  --prose-body-font: var(--font-serif-en), Palatino, Georgia, 'Linux Libertine O', 'Noto Serif CJK JP', 'Toppan Bunkyu Midashi Min Std', 'MS Mincho', YuMincho, serif;
+  --prose-italic-font: var(--font-serif-en), Palatino, Georgia, 'Linux Libertine O', YuKyokasho, 'UD Digi Kyokasho', serif;
+}
+
+html[lang="en"] {
+  --prose-body-font: var(--font-serif-en), Palatino, Georgia, 'Linux Libertine O', serif;
+  --prose-italic-font: var(--font-serif-en), Palatino, Georgia, 'Linux Libertine O', serif;
+}

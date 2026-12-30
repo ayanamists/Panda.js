@@ -1,0 +1,71 @@
+---
+import { toHtml } from 'hast-util-to-html';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { LOCALES, type Locale } from '../../../lib/i18n';
+import { buildProofBlockElement } from '../../../lib/markdown/rehype-proof-block';
+import { loadProofChunk } from '../../../lib/proofs/loader';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params as { locale: Locale };
+
+function renderProofHtml(src: string, chunkName: string, title: string): string {
+  const { artifact, chunk } = loadProofChunk(src, chunkName);
+  const el = buildProofBlockElement(artifact, chunk, {
+    src,
+    chunkName,
+    title,
+    mode: 'interactive',
+  });
+  return toHtml(el);
+}
+
+const addZeroHtml = renderProofHtml('lean-nat-demo', 'add-zero', 'Nat.add_zero');
+const addCommHtml = renderProofHtml('lean-nat-demo', 'add-comm', 'Nat.add_comm');
+const checkHtml = renderProofHtml('lean-nat-demo', 'check-demo', '#check output');
+---
+
+<BaseLayout locale={locale} title="Lean 4 Literate Proof Demo · Aya's Blog">
+  <div class="relative w-full py-16 lg:mx-auto lg:max-w-4xl lg:pt-20 lg:pb-32 bg-lightwhite dark:bg-lightblack">
+    <div class="prose dark:prose-invert mx-auto max-w-full px-8 sm:px-16 relative">
+      <header class="mb-10">
+        <h1 class="text-2xl sm:text-3xl font-heading font-bold tracking-tight text-foreground/90 leading-tight">
+          Lean 4 Literate Proof Pipeline
+        </h1>
+        <p class="mt-2 text-sm text-foreground/50 font-heading">
+          Powered by SubVerso → ProofArtifact IR → Astro Static HTML + Progressive Infoview
+        </p>
+        <div class="mt-6 h-px bg-gradient-to-r from-foreground/[0.08] via-foreground/[0.06] to-transparent" />
+      </header>
+
+      <article>
+        <p>
+          下面展示了从 <code>proofs/lean/BlogProofs/NatArithmetic.lean</code> 通过 SubVerso 提取出的
+          Lean 4 证明切片。悬停在标识符上可查看类型与文档，点击 tactic 行（或按方向键）可步进查看右侧的
+          Infoview 证明目标，也可以点击 <code>Show all goals</code> 展开全部中间状态，或点击
+          <code>Lean4Web ↗</code> 在浏览器中直接打开运行。
+        </p>
+
+        <Fragment set:html={addZeroHtml} />
+
+        <p>
+          对自然数加法交换律，我们可以沿着 <code>induction</code> 的每个分支逐步查看假设与目标的演化：
+        </p>
+
+        <Fragment set:html={addCommHtml} />
+
+        <p>
+          编译器诊断与 <code>#check</code> / <code>#eval</code> 输出也会统一收集到同一个 Infoview 面板中：
+        </p>
+
+        <Fragment set:html={checkHtml} />
+      </article>
+    </div>
+  </div>
+
+  <script>
+    import '../../../scripts/proof-interactive.ts';
+  </script>
+</BaseLayout>

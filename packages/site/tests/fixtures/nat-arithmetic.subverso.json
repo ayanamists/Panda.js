@@ -1,0 +1,278 @@
+[
+  {
+    "defines": [],
+    "kind": "Lean.Parser.Command.namespace",
+    "code": {
+      "seq": [
+        { "token": { "kind": { "keyword": { "docs": "Opens a namespace scope." } }, "content": "namespace" } },
+        { "text": " " },
+        { "token": { "kind": { "const": { "name": "BlogProofs" } }, "content": "BlogProofs" } },
+        { "text": "\n\n-- @chunk: add-zero\n" }
+      ]
+    }
+  },
+  {
+    "defines": ["BlogProofs.my_add_zero"],
+    "kind": "Lean.Parser.Command.declaration",
+    "code": {
+      "seq": [
+        { "token": { "kind": { "keyword": { "docs": "Declares a theorem." } }, "content": "theorem" } },
+        { "text": " " },
+        {
+          "token": {
+            "kind": {
+              "const": {
+                "name": "BlogProofs.my_add_zero",
+                "signature": "BlogProofs.my_add_zero (n : Nat) : n + 0 = n",
+                "isDef": true
+              }
+            },
+            "content": "my_add_zero"
+          }
+        },
+        { "text": " (" },
+        { "token": { "kind": { "var": { "type": "n : Nat" } }, "content": "n" } },
+        { "text": " : " },
+        {
+          "token": {
+            "kind": {
+              "const": {
+                "name": "Nat",
+                "signature": "Nat : Type",
+                "docs": "The type of natural numbers, starting at zero."
+              }
+            },
+            "content": "Nat"
+          }
+        },
+        { "text": ") : " },
+        { "token": { "kind": { "var": { "type": "n : Nat" } }, "content": "n" } },
+        { "text": " + 0 = " },
+        { "token": { "kind": { "var": { "type": "n : Nat" } }, "content": "n" } },
+        { "text": " := " },
+        { "token": { "kind": { "keyword": { "docs": "Enters tactic mode." } }, "content": "by" } },
+        { "text": "\n  " },
+        {
+          "tactics": {
+            "info": [
+              {
+                "goalPrefix": "⊢ ",
+                "hypotheses": [{ "names": ["n"], "type": "Nat" }],
+                "conclusion": "n + 0 = n"
+              }
+            ],
+            "content": {
+              "token": {
+                "kind": {
+                  "keyword": {
+                    "docs": "Closes goals of the form `a = a` by definitional equality."
+                  }
+                },
+                "content": "rfl"
+              }
+            }
+          }
+        },
+        { "text": "\n-- @end\n\n-- @chunk: add-comm\n" }
+      ]
+    }
+  },
+  {
+    "defines": ["BlogProofs.my_add_comm"],
+    "kind": "Lean.Parser.Command.declaration",
+    "code": {
+      "seq": [
+        { "token": { "kind": { "keyword": { "docs": "Declares a theorem." } }, "content": "theorem" } },
+        { "text": " " },
+        {
+          "token": {
+            "kind": {
+              "const": {
+                "name": "BlogProofs.my_add_comm",
+                "signature": "BlogProofs.my_add_comm (n m : Nat) : n + m = m + n",
+                "isDef": true
+              }
+            },
+            "content": "my_add_comm"
+          }
+        },
+        { "text": " (" },
+        { "token": { "kind": { "var": { "type": "n : Nat" } }, "content": "n" } },
+        { "text": " " },
+        { "token": { "kind": { "var": { "type": "m : Nat" } }, "content": "m" } },
+        { "text": " : " },
+        {
+          "token": {
+            "kind": {
+              "const": {
+                "name": "Nat",
+                "signature": "Nat : Type",
+                "docs": "The type of natural numbers, starting at zero."
+              }
+            },
+            "content": "Nat"
+          }
+        },
+        { "text": ") : " },
+        { "token": { "kind": { "var": { "type": "n : Nat" } }, "content": "n" } },
+        { "text": " + " },
+        { "token": { "kind": { "var": { "type": "m : Nat" } }, "content": "m" } },
+        { "text": " = " },
+        { "token": { "kind": { "var": { "type": "m : Nat" } }, "content": "m" } },
+        { "text": " + " },
+        { "token": { "kind": { "var": { "type": "n : Nat" } }, "content": "n" } },
+        { "text": " := " },
+        { "token": { "kind": { "keyword": { "docs": "Enters tactic mode." } }, "content": "by" } },
+        { "text": "\n  " },
+        {
+          "tactics": {
+            "info": [
+              {
+                "goalPrefix": "⊢ ",
+                "hypotheses": [{ "names": ["n", "m"], "type": "Nat" }],
+                "conclusion": "n + m = m + n"
+              }
+            ],
+            "content": {
+              "seq": [
+                { "token": { "kind": { "keyword": { "docs": "Performs structural induction on `n`." } }, "content": "induction" } },
+                { "text": " " },
+                { "token": { "kind": { "var": { "type": "n : Nat" } }, "content": "n" } },
+                { "text": " " },
+                { "token": { "kind": "keyword", "content": "with" } }
+              ]
+            }
+          }
+        },
+        { "text": "\n  | " },
+        { "token": { "kind": { "anonCtor": { "signature": "Nat.zero : Nat" } }, "content": "zero" } },
+        { "text": " =>\n    " },
+        {
+          "tactics": {
+            "info": [
+              {
+                "name": "zero",
+                "goalPrefix": "⊢ ",
+                "hypotheses": [{ "names": ["m"], "type": "Nat" }],
+                "conclusion": "0 + m = m + 0"
+              }
+            ],
+            "content": {
+              "seq": [
+                { "token": { "kind": { "keyword": { "docs": "Simplifies the goal using rewrite lemmas." } }, "content": "simp" } },
+                { "text": " [" },
+                {
+                  "token": {
+                    "kind": {
+                      "const": {
+                        "name": "Nat.zero_add",
+                        "signature": "Nat.zero_add (n : Nat) : 0 + n = n"
+                      }
+                    },
+                    "content": "Nat.zero_add"
+                  }
+                },
+                { "text": "]" }
+              ]
+            }
+          }
+        },
+        { "text": "\n  | " },
+        { "token": { "kind": { "anonCtor": { "signature": "Nat.succ : Nat → Nat" } }, "content": "succ" } },
+        { "text": " " },
+        { "token": { "kind": { "var": { "type": "k : Nat" } }, "content": "k" } },
+        { "text": " " },
+        { "token": { "kind": { "var": { "type": "ih : k + m = m + k" } }, "content": "ih" } },
+        { "text": " =>\n    " },
+        {
+          "tactics": {
+            "info": [
+              {
+                "name": "succ",
+                "goalPrefix": "⊢ ",
+                "hypotheses": [
+                  { "names": ["m", "k"], "type": "Nat" },
+                  { "names": ["ih"], "type": "k + m = m + k" }
+                ],
+                "conclusion": "k + 1 + m = m + (k + 1)"
+              }
+            ],
+            "content": {
+              "seq": [
+                { "token": { "kind": { "keyword": { "docs": "Rewrites the goal using equations left-to-right." } }, "content": "rw" } },
+                { "text": " [" },
+                {
+                  "token": {
+                    "kind": {
+                      "const": {
+                        "name": "Nat.succ_add",
+                        "signature": "Nat.succ_add (n m : Nat) : n.succ + m = (n + m).succ"
+                      }
+                    },
+                    "content": "Nat.succ_add"
+                  }
+                },
+                { "text": ", " },
+                { "token": { "kind": { "var": { "type": "ih : k + m = m + k" } }, "content": "ih" } },
+                { "text": ", " },
+                {
+                  "token": {
+                    "kind": {
+                      "const": {
+                        "name": "Nat.add_succ",
+                        "signature": "Nat.add_succ (n m : Nat) : n + m.succ = (n + m).succ"
+                      }
+                    },
+                    "content": "Nat.add_succ"
+                  }
+                },
+                { "text": "]" }
+              ]
+            }
+          }
+        },
+        { "text": "\n-- @end\n\n-- @chunk: check-demo\n" }
+      ]
+    }
+  },
+  {
+    "defines": [],
+    "kind": "Lean.Parser.Command.check",
+    "code": {
+      "seq": [
+        {
+          "span": {
+            "info": [
+              {
+                "severity": "info",
+                "message": "BlogProofs.my_add_comm (n m : Nat) : n + m = m + n"
+              }
+            ],
+            "content": {
+              "seq": [
+                { "token": { "kind": "keyword", "content": "#check" } },
+                { "text": " " },
+                {
+                  "token": {
+                    "kind": {
+                      "const": {
+                        "name": "BlogProofs.my_add_comm",
+                        "signature": "BlogProofs.my_add_comm (n m : Nat) : n + m = m + n"
+                      }
+                    },
+                    "content": "my_add_comm"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        { "text": "\n-- @end\n\n" },
+        { "token": { "kind": "keyword", "content": "end" } },
+        { "text": " " },
+        { "token": { "kind": { "const": { "name": "BlogProofs" } }, "content": "BlogProofs" } },
+        { "text": "\n" }
+      ]
+    }
+  }
+]

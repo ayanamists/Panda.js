@@ -1,0 +1,44 @@
+---
+interface Props {
+  text: string;
+  author: string;
+  from: string;
+  originURL?: string;
+  avatarURL?: string;
+}
+
+const { text, author, from, originURL, avatarURL } = Astro.props;
+---
+
+<div class="w-full font-mainpage">
+  <div class="rounded-xl border border-foreground/[0.06] bg-foreground/[0.02] font-mainpage">
+    <div class="p-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 grid-rows-2 sm:grid-rows-1 gap-0 sm:gap-6 place-items-center">
+        {avatarURL && (
+          <img
+            width="200"
+            class="max-h-52 rounded-md object-cover"
+            alt={`Figure of ${author}`}
+            src={avatarURL}
+            loading="lazy"
+          />
+        )}
+        <div class="sm:col-span-2">
+          <p class="text-lg text-foreground/80 leading-relaxed italic">{text}</p>
+          <hr class="mx-auto mt-3 border-foreground/10" />
+          <p class="mt-2 text-right text-sm text-foreground/60">{author},</p>
+          <p class="text-right text-sm">
+            <span class="italic">
+              <a
+                class="text-foreground/50 hover:text-primary transition-colors duration-200"
+                href={originURL}
+              >
+                {from}
+              </a>
+            </span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

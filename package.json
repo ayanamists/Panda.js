@@ -1,21 +1,26 @@
 {
   "name": "panda-eat",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.1.0",
   "license": "LGPL-3.0-or-later",
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
-    "build": "cd packages/next-example && yarn generate && yarn build"
+    "dev": "yarn --cwd packages/site dev",
+    "build": "yarn --cwd packages/site build",
+    "preview": "yarn --cwd packages/site preview",
+    "test": "yarn --cwd packages/site test",
+    "test:export": "yarn --cwd packages/site test:export",
+    "test:e2e": "yarn --cwd packages/site test:e2e",
+    "test:all": "yarn --cwd packages/site test:all",
+    "proofs:extract:lean": "yarn --cwd packages/site proofs:extract:lean",
+    "proofs:check": "yarn --cwd packages/site proofs:check"
   },
   "repository": "git@github.com:ayanamists/Panda.js.git",
   "author": "Chenxi Li <ayanamists@gmail.com>",
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4.2.2"
-  },
   "resolutions": {
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3"
+    "sitemap": "^8.0.0",
+    "undici": "^7.10.0"
   }
 }

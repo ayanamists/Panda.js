@@ -1,0 +1,64 @@
+---
+import PostDate from '../../../components/PostDate.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { LOCALES, type Locale } from '../../../lib/i18n';
+import { getPublishedPostsByLocale, type ParsedPost } from '../../../lib/posts';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params as { locale: Locale };
+const posts = await getPublishedPostsByLocale(locale);
+
+function groupByYear(list: ParsedPost[]): [string, ParsedPost[]][] {
+  const groups = new Map<string, ParsedPost[]>();
+  for (const post of list) {
+    const year = post.entry.data.date.getUTCFullYear().toString();
+    const bucket = groups.get(year) ?? [];
+    bucket.push(post);
+    groups.set(year, bucket);
+  }
+  return Array.from(groups.entries());
+}
+
+const years = groupByYear(posts);
+---
+
+<BaseLayout locale={locale} title="Archive · Aya's Blog">
+  <main class="mx-auto w-full max-w-2xl px-6 py-16 lg:py-24">
+    <header class="mb-16">
+      <h1 class="font-heading text-sm uppercase tracking-[0.2em] text-foreground/40">
+        Archive
+      </h1>
+      <div class="mt-4 h-px bg-gradient-to-r from-foreground/[0.08] via-foreground/[0.08] to-transparent" />
+    </header>
+
+    <div class="space-y-12">
+      {years.map(([year, yearPosts]) => (
+        <section>
+          <h2 class="font-heading text-xs uppercase tracking-[0.2em] text-foreground/25 mb-4">
+            {year}
+          </h2>
+          <ul>
+            {yearPosts.map((post) => (
+              <li>
+                <a
+                  href={`/${locale}/posts/${post.slug}`}
+                  class="group flex items-baseline justify-between gap-4 py-2.5 transition-colors duration-200"
+                >
+                  <span class="text-[15px] text-foreground/70 group-hover:text-foreground/95 transition-colors duration-200 font-mainpage leading-snug">
+                    {post.entry.data.title}
+                  </span>
+                  <span class="shrink-0 hidden sm:block">
+                    <PostDate date={post.entry.data.date} compact />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </main>
+</BaseLayout>
