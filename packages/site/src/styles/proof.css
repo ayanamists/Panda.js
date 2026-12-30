@@ -19,8 +19,8 @@
 }
 
 :root.dark {
-  --pf-bg: #141618;
-  --pf-panel-bg: #1a1d21;
+  --pf-bg: #1b1e23;
+  --pf-panel-bg: #21252b;
   --pf-tok-keyword: #6aab8e;
   --pf-tok-type: #d4b877;
   --pf-tok-ctor: #8ab88a;

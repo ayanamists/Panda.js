@@ -138,3 +138,44 @@ test('Lean 4 literate proof block supports tactic stepping, hover tooltip, inlin
 
   expect(pageErrors, pageErrors.join('\n')).toEqual([]);
 });
+
+test('dark mode switches background and keeps article prose readable (light text on dark bg)', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/zh-cn/posts/hindley-milner');
+
+  // Starts in light mode
+  expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(false);
+  const lightBodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const lightParaColor = await page.locator('article p').first().evaluate((el) => getComputedStyle(el).color);
+
+  // Toggle dark mode
+  await page.getByLabel('Theme Switch').click();
+  expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true);
+
+  const darkBodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const darkCardBg = await page
+    .locator('div.bg-lightwhite')
+    .first()
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  const darkParaColor = await page.locator('article p').first().evaluate((el) => getComputedStyle(el).color);
+  const darkHeadingColor = await page.locator('article h2').first().evaluate((el) => getComputedStyle(el).color);
+  const darkCodeBg = await page.locator('.code-frame').first().evaluate((el) => getComputedStyle(el).backgroundColor);
+
+  expect(darkBodyBg).toBe('rgb(26, 28, 32)');
+  expect(darkCardBg).toBe('rgb(20, 22, 24)');
+  expect(darkCodeBg).toBe('rgb(27, 30, 35)');
+  expect(darkParaColor).not.toBe(lightParaColor);
+  // Expect Manuscript pearl text (#c4c1b8 = rgb(196, 193, 184)) on dark background
+  expect(darkParaColor).toBe('rgb(196, 193, 184)');
+  expect(darkHeadingColor).toBe('rgb(224, 222, 216)');
+
+  // Persists across reload and navigation to Lean demo
+  await page.reload();
+  expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true);
+  await page.goto('/zh-cn/proofs/lean-demo');
+  expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true);
+  const darkProofBg = await page.locator('.proof-block').first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(darkProofBg).toBe('rgb(27, 30, 35)');
+});

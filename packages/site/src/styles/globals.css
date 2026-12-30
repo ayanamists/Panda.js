@@ -38,25 +38,56 @@
   }
 }
 
-/* Prose typography overrides matching original Manuscript style */
+/* Prose typography overrides matching original Manuscript style.
+   Both light (.prose) and dark (.dark .prose) are declared at the same cascade
+   level so Manuscript colors cleanly override @tailwindcss/typography defaults
+   in both themes. */
 .prose {
   --tw-prose-quote-borders: #5b7f6a;
   --tw-prose-links: #5b7f6a;
   --tw-prose-body: #2b2d30;
   --tw-prose-headings: #1a1c1e;
+  --tw-prose-bold: #1a1c1e;
   --tw-prose-quotes: #1a1c1e;
   --tw-prose-bullets: #5b7f6a;
   --tw-prose-counters: #5b7f6a;
+  --tw-prose-code: #1a1c1e;
 
   --tw-prose-invert-quote-borders: #6aab8e;
   --tw-prose-invert-links: #6aab8e;
   --tw-prose-invert-body: #c4c1b8;
   --tw-prose-invert-headings: #e0ded8;
+  --tw-prose-invert-bold: #e0ded8;
   --tw-prose-invert-quotes: #e0ded8;
   --tw-prose-invert-bullets: #6aab8e;
   --tw-prose-invert-counters: #6aab8e;
+  --tw-prose-invert-code: #e0ded8;
+  --tw-prose-invert-hr: rgba(196, 193, 184, 0.14);
+  --tw-prose-invert-th-borders: rgba(196, 193, 184, 0.22);
+  --tw-prose-invert-td-borders: rgba(196, 193, 184, 0.12);
 
   font-family: var(--prose-body-font);
+}
+
+.dark .prose {
+  --tw-prose-body: var(--tw-prose-invert-body);
+  --tw-prose-headings: var(--tw-prose-invert-headings);
+  --tw-prose-lead: var(--tw-prose-invert-lead);
+  --tw-prose-links: var(--tw-prose-invert-links);
+  --tw-prose-bold: var(--tw-prose-invert-bold);
+  --tw-prose-counters: var(--tw-prose-invert-counters);
+  --tw-prose-bullets: var(--tw-prose-invert-bullets);
+  --tw-prose-hr: var(--tw-prose-invert-hr);
+  --tw-prose-quotes: var(--tw-prose-invert-quotes);
+  --tw-prose-quote-borders: var(--tw-prose-invert-quote-borders);
+  --tw-prose-captions: var(--tw-prose-invert-captions);
+  --tw-prose-kbd: var(--tw-prose-invert-kbd);
+  --tw-prose-kbd-shadows: var(--tw-prose-invert-kbd-shadows);
+  --tw-prose-code: var(--tw-prose-invert-code);
+  --tw-prose-pre-code: var(--tw-prose-invert-pre-code);
+  --tw-prose-pre-bg: var(--tw-prose-invert-pre-bg);
+  --tw-prose-th-borders: var(--tw-prose-invert-th-borders);
+  --tw-prose-td-borders: var(--tw-prose-invert-td-borders);
 }
 
 .prose p {

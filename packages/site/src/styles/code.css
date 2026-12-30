@@ -15,8 +15,8 @@
 }
 
 :root.dark {
-  --shiki-foreground: #b0ada5;
-  --shiki-background: #141618;
+  --shiki-foreground: #c4c1b8;
+  --shiki-background: #1b1e23;
   --shiki-token-constant: #c59a5e;
   --shiki-token-string: #8ab88a;
   --shiki-token-comment: #5c5a54;
