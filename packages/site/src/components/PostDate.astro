@@ -15,7 +15,7 @@ const formatted = compact ? `${month} ${day}` : `${day} ${month} ${year}`;
 
 <time
   datetime={d.toISOString().slice(0, 10)}
-  class="text-[13px] text-foreground/35 font-heading tracking-wide tabular-nums"
+  class="text-[13.5px] text-[var(--muted)] font-heading tracking-[0.02em] tabular-nums [font-variant-numeric:lining-nums_tabular-nums]"
 >
   {formatted}
 </time>

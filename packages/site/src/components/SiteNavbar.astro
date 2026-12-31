@@ -12,141 +12,132 @@ const messages = getMessages(locale);
 const cleanPath = normalizeRoutePath(currentPath);
 const isHome = cleanPath === `/${locale}`;
 const isBlog = cleanPath.startsWith(`/${locale}/posts`);
-const isFavorites = cleanPath.includes('/favorites');
+const isGarden = cleanPath.includes('/favorites') || cleanPath.includes('/proofs');
 
 function navLinkClass(highlight: boolean) {
   const base =
-    'relative font-heading text-[12.5px] tracking-[0.08em] uppercase transition-colors duration-300';
+    'relative font-heading text-[15.5px] tracking-[0.06em] transition-colors duration-150 py-1';
   const state = highlight
-    ? 'text-foreground/90'
-    : 'text-foreground/35 hover:text-foreground/65';
+    ? 'text-[var(--heading)] font-medium'
+    : 'text-[var(--muted)] hover:text-[var(--heading)]';
   return `${base} ${state}`;
 }
 ---
 
-<nav class="sticky top-0 z-50 bg-background/85 backdrop-blur-md">
-  <div class="max-w-3xl mx-auto h-11 px-6 flex items-center justify-between">
-    {/* Left: Monogram + navigation links */}
+<nav class="relative z-40 pb-4 border-b border-[var(--rule)]">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    {/* Left: Engraved λ monogram + navigation links with native View Transition active rule */}
     <div class="flex items-center">
       <a
         href={`/${locale}`}
         aria-label="Home"
-        class="group relative flex items-center justify-center w-7 h-7"
+        class="group relative flex items-center justify-center w-8 h-8 border border-[var(--rule-strong)] hover:border-[var(--ruby)] transition-colors duration-150"
       >
-        <span class="absolute inset-0 rounded-full border border-foreground/0 group-hover:border-foreground/10 transition-all duration-300 scale-90 group-hover:scale-100" />
-        <span class="font-serif italic text-[15px] text-primary/60 group-hover:text-primary transition-colors duration-300 select-none">
+        <span class="font-serif italic text-[17px] text-[var(--gold)] group-hover:text-[var(--ruby)] transition-colors duration-150 select-none">
           λ
         </span>
       </a>
 
-      <div class="ml-5 flex items-center gap-3 leading-none">
+      <div class="ml-5 relative flex items-center gap-4 sm:gap-5 leading-none">
         <a href={`/${locale}`} class={navLinkClass(isHome)}>
           {messages.Navbar.main}
-          <span
-            class={`absolute -bottom-1 left-0 h-px bg-primary/50 transition-all duration-300 ${
-              isHome ? 'w-full' : 'w-0'
-            }`}
-          />
+          {isHome && <span transition:name="nav-active-rule" class="nav-active-rule" aria-hidden="true" />}
         </a>
-        <span class="text-[10px] text-foreground/15 select-none" aria-hidden="true">·</span>
+        <span class="text-[8px] text-[var(--gold)]/45 select-none" aria-hidden="true">◆</span>
 
         <a href={`/${locale}/posts`} class={navLinkClass(isBlog)}>
           {messages.Navbar.blog}
-          <span
-            class={`absolute -bottom-1 left-0 h-px bg-primary/50 transition-all duration-300 ${
-              isBlog ? 'w-full' : 'w-0'
-            }`}
-          />
+          {isBlog && <span transition:name="nav-active-rule" class="nav-active-rule" aria-hidden="true" />}
         </a>
-        <span class="text-[10px] text-foreground/15 select-none" aria-hidden="true">·</span>
+        <span class="text-[8px] text-[var(--gold)]/45 select-none" aria-hidden="true">◆</span>
 
         {/* Garden dropdown */}
         <div class="relative inline-flex items-center" data-nav-menu data-align="center">
           <button
             type="button"
-            class="inline-flex items-center appearance-none border-0 bg-transparent p-0 m-0 font-inherit text-[length:inherit] leading-[inherit] tracking-[inherit] cursor-pointer"
+            class="relative inline-flex items-center appearance-none border-0 bg-transparent p-0 m-0 font-inherit text-[length:inherit] leading-[inherit] tracking-[inherit] cursor-pointer"
             aria-label={messages.Navbar.favorites}
             aria-haspopup="menu"
             aria-expanded="false"
             data-nav-trigger
           >
-            <span class={navLinkClass(isFavorites)}>
+            <span class={navLinkClass(isGarden)}>
               {messages.Navbar.favorites}
-              <span
-                class={`absolute -bottom-1 left-0 h-px bg-primary/50 transition-all duration-300 ${
-                  isFavorites ? 'w-full' : 'w-0'
-                }`}
-              />
             </span>
+            {isGarden && <span transition:name="nav-active-rule" class="nav-active-rule" aria-hidden="true" />}
           </button>
-          <template data-nav-menu-items>
+          <div hidden data-nav-menu-items>
             <a
               role="menuitem"
               href={`/${locale}/favorites/mottos`}
-              class="block px-3 py-1.5 text-center text-[13px] text-foreground/60 hover:bg-foreground/[0.04] hover:text-foreground"
+              class="block px-4 py-1.5 text-center font-heading text-[14.5px] text-[var(--muted)] hover:bg-[var(--gold)]/10 hover:text-[var(--heading)] transition-colors"
             >
               {messages.Favorites.mottos}
             </a>
-          </template>
+            <a
+              role="menuitem"
+              href={`/${locale}/proofs/lean-demo`}
+              class="block px-4 py-1.5 text-center font-heading text-[14.5px] text-[var(--muted)] hover:bg-[var(--gold)]/10 hover:text-[var(--heading)] transition-colors"
+            >
+              Lean 4
+            </a>
+          </div>
         </div>
 
-        <span class="text-[10px] text-foreground/15 select-none" aria-hidden="true">·</span>
+        <span class="text-[8px] text-[var(--gold)]/45 select-none hidden sm:inline" aria-hidden="true">◆</span>
 
         <a
           href="https://wiki.ayayaya.org"
           target="_blank"
           rel="noopener noreferrer"
-          class={`${navLinkClass(false)} group`}
+          class={`${navLinkClass(false)} group hidden sm:inline-flex items-center`}
         >
           Wiki
-          <span class="text-[9px] ml-0.5 opacity-30 group-hover:opacity-50 transition-opacity duration-300">↗</span>
-          <span class="absolute -bottom-1 left-0 h-px bg-primary/50 transition-all duration-300 w-0" />
+          <span class="text-[10px] ml-0.5 text-[var(--gold)]/60 group-hover:text-[var(--ruby)] transition-colors duration-150">↗</span>
         </a>
       </div>
     </div>
 
     {/* Right: Language & Theme utilities */}
-    <div class="flex items-center gap-1.5">
+    <div class="flex items-center gap-2">
       <div class="relative inline-flex items-center" data-nav-menu data-align="right">
         <button
           type="button"
-          class="inline-flex items-center appearance-none border-0 bg-transparent p-0 m-0 cursor-pointer"
+          class="inline-flex items-center appearance-none border border-transparent hover:border-[var(--rule-strong)] bg-transparent p-1.5 cursor-pointer text-[var(--muted)] hover:text-[var(--gold)] transition-colors duration-150"
           aria-label="Select Language"
           aria-haspopup="menu"
           aria-expanded="false"
           data-nav-trigger
         >
-          <span class="block p-1 text-foreground/30 transition-colors duration-200 hover:text-foreground/60">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-[14px] h-[14px]" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="48" y1="112" x2="336" y2="112" />
-              <line x1="192" y1="64" x2="192" y2="112" />
-              <polyline points="272 448 368 224 464 448" />
-              <line x1="301.5" y1="384" x2="434.5" y2="384" />
-              <path d="M281.3 112S257 206 199 277 80 384 80 384" />
-              <path d="M256 336s-35-27-72-75-56-85-56-85" />
-            </svg>
-          </span>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="48" y1="112" x2="336" y2="112" />
+            <line x1="192" y1="64" x2="192" y2="112" />
+            <polyline points="272 448 368 224 464 448" />
+            <line x1="301.5" y1="384" x2="434.5" y2="384" />
+            <path d="M281.3 112S257 206 199 277 80 384 80 384" />
+            <path d="M256 336s-35-27-72-75-56-85-56-85" />
+          </svg>
         </button>
-        <template data-nav-menu-items>
+        <div hidden data-nav-menu-items>
           {LANG_OPTIONS.map((item) => (
             <a
               role="menuitem"
               href={switchLocalePath(cleanPath, item.value)}
-              class="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground/60 hover:bg-foreground/[0.04] hover:text-foreground"
+              class="flex items-center gap-2 px-3.5 py-1.5 font-heading text-[14px] text-[var(--muted)] hover:bg-[var(--gold)]/10 hover:text-[var(--heading)] transition-colors"
               aria-label={`Select Language ${item.name}`}
             >
               <span>{item.icon}</span>
               <span>{item.name}</span>
             </a>
           ))}
-        </template>
+        </div>
       </div>
 
       <button
         type="button"
         aria-label="Theme Switch"
         data-theme-toggle
-        class="text-foreground/30 hover:text-foreground/60 transition-colors duration-200 p-1 cursor-pointer"
+        class="inline-flex items-center justify-center p-1.5 border border-[var(--rule-strong)] text-[var(--gold)] hover:border-[var(--ruby)] hover:text-[var(--ruby)] hover:bg-[var(--gold)]/8 transition-colors duration-150 cursor-pointer"
       >
         <span class="block w-[14px] h-[14px] dark:hidden">
           <svg aria-hidden="true" viewBox="0 0 24 24" class="w-full h-full" fill="currentColor">
@@ -162,21 +153,9 @@ function navLinkClass(highlight: boolean) {
       </button>
     </div>
   </div>
-
-  <div class="h-px max-w-3xl mx-auto bg-gradient-to-r from-transparent via-foreground/[0.08] to-transparent" />
 </nav>
 
 <script>
-  // Theme switcher
-  const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-  themeBtn?.addEventListener('click', () => {
-    const isDark = document.documentElement.classList.toggle('dark');
-    try {
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    } catch {}
-  });
-
-  // Lightweight accessible dropdown menus (Garden & Language Switcher)
   let openMenuEl: HTMLElement | null = null;
   let openTrigger: HTMLButtonElement | null = null;
 
@@ -191,58 +170,112 @@ function navLinkClass(highlight: boolean) {
     }
   };
 
-  document.querySelectorAll<HTMLElement>('[data-nav-menu]').forEach((container) => {
-    const trigger = container.querySelector<HTMLButtonElement>('[data-nav-trigger]');
-    const tpl = container.querySelector<HTMLTemplateElement>('[data-nav-menu-items]');
-    const align = container.dataset.align || 'center';
-    if (!trigger || !tpl) return;
+  function initNavbar() {
+    closeMenu();
 
-    const place = (menu: HTMLElement) => {
-      const box = trigger.getBoundingClientRect();
-      const left =
-        align === 'right' ? box.right
-        : align === 'left' ? box.left
-        : box.left + box.width / 2;
-      menu.style.top = `${box.bottom + 8}px`;
-      menu.style.left = `${left}px`;
-      menu.style.transform =
-        align === 'right' ? 'translateX(-100%)'
-        : align === 'left' ? 'none'
-        : 'translateX(-50%)';
-    };
+    // Refined circular View Transition reveal from the theme switch button
+    const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+    if (themeBtn && !themeBtn.dataset.bound) {
+      themeBtn.dataset.bound = 'true';
+      themeBtn.addEventListener('click', () => {
+        const applyToggle = () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          try {
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+          } catch {}
+        };
 
-    trigger.addEventListener('click', (event) => {
-      event.stopPropagation();
-      const wasSame = openTrigger === trigger;
-      closeMenu();
-      if (wasSame) return;
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!document.startViewTransition || prefersReduced) {
+          applyToggle();
+          return;
+        }
 
-      const menu = document.createElement('div');
-      menu.setAttribute('role', 'menu');
-      menu.className =
-        'fixed z-50 min-w-max whitespace-nowrap rounded-md border border-foreground/[0.06] bg-background py-1 shadow-sm shadow-foreground/[0.04]';
-      menu.appendChild(tpl.content.cloneNode(true));
-      place(menu);
-      document.body.appendChild(menu);
+        // Anchor the circle origin cleanly at the exact center of the theme button
+        const rect = themeBtn.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y),
+        );
 
-      trigger.setAttribute('aria-expanded', 'true');
-      openMenuEl = menu;
-      openTrigger = trigger;
-    });
-  });
+        const root = document.documentElement;
+        root.style.setProperty('--theme-x', `${x.toFixed(1)}px`);
+        root.style.setProperty('--theme-y', `${y.toFixed(1)}px`);
+        root.style.setProperty('--theme-r', `${Math.ceil(endRadius)}px`);
+        root.classList.add('theme-revealing');
 
-  document.addEventListener('pointerdown', (event) => {
-    if (!openMenuEl) return;
-    const target = event.target as Node;
-    if (!openMenuEl.contains(target) && !openTrigger?.contains(target)) {
-      closeMenu();
+        const transition = document.startViewTransition(applyToggle);
+        transition.finished.finally(() => {
+          root.classList.remove('theme-revealing');
+        });
+      });
     }
-  });
 
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeMenu();
-  });
+    // Accessible dropdown menus (Garden & Language Switcher)
+    document.querySelectorAll<HTMLElement>('[data-nav-menu]').forEach((container) => {
+      const trigger = container.querySelector<HTMLButtonElement>('[data-nav-trigger]');
+      const tpl = container.querySelector<HTMLElement>('[data-nav-menu-items]');
+      const align = container.dataset.align || 'center';
+      if (!trigger || !tpl || trigger.dataset.menuBound) return;
+      trigger.dataset.menuBound = 'true';
 
-  window.addEventListener('resize', closeMenu);
-  window.addEventListener('scroll', closeMenu, true);
+      const place = (menu: HTMLElement) => {
+        const box = trigger.getBoundingClientRect();
+        const left =
+          align === 'right' ? box.right
+          : align === 'left' ? box.left
+          : box.left + box.width / 2;
+        menu.style.top = `${box.bottom + 8}px`;
+        menu.style.left = `${left}px`;
+        menu.style.transform =
+          align === 'right' ? 'translateX(-100%)'
+          : align === 'left' ? 'none'
+          : 'translateX(-50%)';
+      };
+
+      trigger.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const wasSame = openTrigger === trigger;
+        closeMenu();
+        if (wasSame) return;
+
+        const menu = document.createElement('div');
+        menu.setAttribute('role', 'menu');
+        menu.className =
+          'fixed z-50 min-w-max whitespace-nowrap border border-[var(--rule-strong)] bg-[var(--sheet-bg)] py-1 shadow-lg';
+        Array.from(tpl.children).forEach((child) => {
+          menu.appendChild(child.cloneNode(true));
+        });
+        place(menu);
+        document.body.appendChild(menu);
+
+        trigger.setAttribute('aria-expanded', 'true');
+        openMenuEl = menu;
+        openTrigger = trigger;
+      });
+    });
+  }
+
+  const w = window as unknown as { __navGlobalsBound?: boolean };
+  if (!w.__navGlobalsBound) {
+    w.__navGlobalsBound = true;
+    document.addEventListener('pointerdown', (event) => {
+      if (!openMenuEl) return;
+      const target = event.target as Node;
+      if (!openMenuEl.contains(target) && !openTrigger?.contains(target)) {
+        closeMenu();
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeMenu();
+    });
+    window.addEventListener('resize', closeMenu);
+    window.addEventListener('scroll', closeMenu, true);
+    document.addEventListener('astro:before-preparation', closeMenu);
+  }
+
+  document.addEventListener('astro:page-load', initNavbar);
+  if (document.readyState !== 'loading') initNavbar();
 </script>

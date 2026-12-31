@@ -35,18 +35,23 @@ test('Cloudflare _redirects is copied into the export', () => {
   assert.match(text, /^\/\s+\/zh-cn\s+30[12]\s*$/m);
 });
 
-test('homepage HTML paints the calligraphy name directly', () => {
+test('homepage HTML paints the calligraphy name directly without frieze banner', () => {
   const html = readOut('zh-cn.html');
   assert.match(html, /aria-label="李晨曦"/);
   assert.doesNotMatch(html, /<h1[^>]*animate-fade/);
+  assert.doesNotMatch(html, /frieze-light\.webp/);
 });
 
-test('article HTML has content, CJK spans, KaTeX, and tiny asset footprint', () => {
+test('article HTML has content, CJK spans, KaTeX, transparent friezes, and tiny asset footprint', () => {
   const html = readOut('zh-cn/posts/hindley-milner.html');
-  assert.match(html, /<article>/);
+  assert.match(html, /<article[\s>]/);
   assert.match(html, /Hindley-Milner/);
   assert.match(html, /class="cjk"/);
   assert.match(html, /class="katex"/);
+  assert.match(html, /\/imgs\/ornaments\/frieze-light\.webp/);
+  assert.match(html, /\/imgs\/ornaments\/frieze-dark\.webp/);
+  assert.equal(fs.existsSync(path.join(outDir, 'imgs/ornaments/frieze-light.webp')), true);
+  assert.equal(fs.existsSync(path.join(outDir, 'imgs/ornaments/frieze-dark.webp')), true);
 
   const urls = [...html.matchAll(/(?:src|href)="(\/_astro\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]);
   const unique = [...new Set(urls)];

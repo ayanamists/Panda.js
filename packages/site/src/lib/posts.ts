@@ -45,3 +45,25 @@ export async function getPostLocales(slug: string): Promise<Locale[]> {
     .filter((p) => p.slug === slug && !p.entry.data.draft)
     .map((p) => p.locale);
 }
+
+/** Extract a clean plain-text excerpt from raw markdown body for previews. */
+export function extractExcerpt(body: string | undefined, maxLen = 115): string {
+  if (!body) return '';
+  const cleaned = body
+    .replace(/<div[^>]*class="admonition"[\s\S]*?<\/div>/gi, '')
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/\$\$[\s\S]*?\$\$/g, '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\[\^[^\]]+\]/g, '')
+    .replace(/\[@[^\]]+\]/g, '')
+    .replace(/^#+\s.*$/gm, '')
+    .replace(/^>\s?/gm, '')
+    .replace(/[*_`~]/g, '')
+    .replace(/\$[^$\n]+\$/g, (m) => m.slice(1, -1))
+    .replace(/^\s*[-*+]\s+/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (cleaned.length <= maxLen) return cleaned;
+  return `${cleaned.slice(0, maxLen).trimEnd()}…`;
+}

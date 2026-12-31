@@ -1,38 +1,38 @@
-/* Manuscript Shiki CSS Variables — zero-JS instant dark/light switching */
+/* Bohemian Jewel Shiki CSS Variables — zero-JS instant dark/light switching */
 
 :root {
-  --shiki-foreground: #4a4c50;
-  --shiki-background: #efede8;
-  --shiki-token-constant: #5879a5;
-  --shiki-token-string: #5b7f6a;
-  --shiki-token-comment: #9b998f;
-  --shiki-token-keyword: #7c6b9e;
-  --shiki-token-parameter: #5879a5;
-  --shiki-token-function: #a68a4c;
-  --shiki-token-string-expression: #5b7f6a;
-  --shiki-token-punctuation: #6b6d70;
-  --shiki-token-link: #5879a5;
+  --shiki-foreground: #2b2027;
+  --shiki-background: #f2e8d6;
+  --shiki-token-constant: #186469;
+  --shiki-token-string: #2c6b4f;
+  --shiki-token-comment: #8b7882;
+  --shiki-token-keyword: #9e2d38;
+  --shiki-token-parameter: #186469;
+  --shiki-token-function: #9a6e1f;
+  --shiki-token-string-expression: #2c6b4f;
+  --shiki-token-punctuation: #6e5964;
+  --shiki-token-link: #186469;
 }
 
 :root.dark {
-  --shiki-foreground: #c4c1b8;
-  --shiki-background: #1b1e23;
-  --shiki-token-constant: #c59a5e;
-  --shiki-token-string: #8ab88a;
-  --shiki-token-comment: #5c5a54;
-  --shiki-token-keyword: #6aab8e;
-  --shiki-token-parameter: #7a9ec2;
-  --shiki-token-function: #7a9ec2;
-  --shiki-token-string-expression: #8ab88a;
-  --shiki-token-punctuation: #8a877f;
-  --shiki-token-link: #7a9ec2;
+  --shiki-foreground: #efe5d5;
+  --shiki-background: #1e1525;
+  --shiki-token-constant: #e4b856;
+  --shiki-token-string: #72c49c;
+  --shiki-token-comment: #7d6d82;
+  --shiki-token-keyword: #e35c61;
+  --shiki-token-parameter: #4fc0b5;
+  --shiki-token-function: #4fc0b5;
+  --shiki-token-string-expression: #72c49c;
+  --shiki-token-punctuation: #a392a8;
+  --shiki-token-link: #4fc0b5;
 }
 
 .code-frame {
   position: relative;
-  margin: 1.25rem 0;
-  border: 1px solid color-mix(in srgb, var(--color-foreground) 10%, transparent);
-  border-radius: 0.375rem;
+  margin: 1.4rem 0;
+  border: 1px solid var(--rule-strong);
+  border-top: 2px solid var(--gold);
   background-color: var(--shiki-background);
   overflow: hidden;
 }
@@ -43,7 +43,7 @@
   overflow-x: auto;
   font-family: var(--font-mono);
   font-size: 0.875rem;
-  line-height: 1.6;
+  line-height: 1.65;
   background-color: transparent !important;
   counter-reset: shiki-line;
 }
@@ -61,7 +61,7 @@
   margin-right: 1.25rem;
   text-align: right;
   font-style: italic;
-  color: color-mix(in srgb, var(--color-foreground) 30%, transparent);
+  color: color-mix(in srgb, var(--ink) 32%, transparent);
   user-select: none;
 }
 
@@ -70,18 +70,17 @@
   top: 0.5rem;
   right: 0.6rem;
   z-index: 2;
-  padding: 0.2rem 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--color-foreground) 12%, transparent);
-  border-radius: 0.25rem;
-  background-color: color-mix(in srgb, var(--color-background) 85%, transparent);
-  color: color-mix(in srgb, var(--color-foreground) 55%, transparent);
-  font-family: var(--font-heading);
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
+  padding: 0.18rem 0.55rem;
+  border: 1px solid var(--rule-strong);
+  background-color: var(--sheet-bg);
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: opacity 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 }
 
 .code-frame:hover .code-copy-btn,
@@ -90,6 +89,6 @@
 }
 
 .code-copy-btn:hover {
-  color: var(--color-primary);
-  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  color: var(--ruby);
+  border-color: var(--ruby);
 }

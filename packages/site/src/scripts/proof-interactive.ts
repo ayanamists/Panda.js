@@ -226,6 +226,7 @@ export function initAllProofBlocks() {
 }
 
 if (typeof document !== 'undefined') {
+  document.addEventListener('astro:page-load', initAllProofBlocks);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initAllProofBlocks);
   } else {

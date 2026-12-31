@@ -11,31 +11,41 @@ const { text, author, from, originURL, avatarURL } = Astro.props;
 ---
 
 <div class="w-full font-mainpage">
-  <div class="rounded-xl border border-foreground/[0.06] bg-foreground/[0.02] font-mainpage">
-    <div class="p-4">
-      <div class="grid grid-cols-1 sm:grid-cols-3 grid-rows-2 sm:grid-rows-1 gap-0 sm:gap-6 place-items-center">
-        {avatarURL && (
+  <div class="border border-[var(--rule-strong)] border-t-2 border-t-[var(--gold)] bg-[var(--sheet-sub)] p-5 sm:p-6 transition-colors duration-250 hover:border-[var(--gold)]">
+    <div class="grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-5 sm:gap-7 items-center">
+      {avatarURL && (
+        <div class="mx-auto sm:mx-0 p-1.5 border border-[var(--rule-strong)] bg-[var(--sheet-bg)] shrink-0">
           <img
-            width="200"
-            class="max-h-52 rounded-md object-cover"
+            width="160"
+            class="w-32 h-36 sm:w-32 sm:h-40 object-cover block"
             alt={`Figure of ${author}`}
             src={avatarURL}
             loading="lazy"
+            onerror="this.parentElement.style.display='none'"
           />
-        )}
-        <div class="sm:col-span-2">
-          <p class="text-lg text-foreground/80 leading-relaxed italic">{text}</p>
-          <hr class="mx-auto mt-3 border-foreground/10" />
-          <p class="mt-2 text-right text-sm text-foreground/60">{author},</p>
-          <p class="text-right text-sm">
-            <span class="italic">
+        </div>
+      )}
+      <div class={avatarURL ? '' : 'sm:col-span-2'}>
+        <p class="text-[18.5px] text-[var(--heading)] leading-relaxed italic">
+          “{text}”
+        </p>
+        <div class="mt-4 pt-3 border-t border-[var(--rule)] flex flex-col items-end gap-0.5">
+          <p class="font-heading text-[14.5px] tracking-[0.06em] text-[var(--gold)]">
+            — {author}
+          </p>
+          <p class="text-[13.5px] italic text-[var(--muted)] text-right">
+            {originURL ? (
               <a
-                class="text-foreground/50 hover:text-primary transition-colors duration-200"
+                class="text-[var(--muted)] hover:text-[var(--ruby)] underline underline-offset-4 decoration-[var(--rule-strong)] transition-colors duration-200"
                 href={originURL}
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 {from}
               </a>
-            </span>
+            ) : (
+              from
+            )}
           </p>
         </div>
       </div>

@@ -1,5 +1,6 @@
 ---
 import { toHtml } from 'hast-util-to-html';
+import BohemianFrieze from '../../../components/BohemianFrieze.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { LOCALES, type Locale } from '../../../lib/i18n';
 import { buildProofBlockElement } from '../../../lib/markdown/rehype-proof-block';
@@ -27,42 +28,51 @@ const addCommHtml = renderProofHtml('lean-nat-demo', 'add-comm', 'Nat.add_comm')
 const checkHtml = renderProofHtml('lean-nat-demo', 'check-demo', '#check output');
 ---
 
-<BaseLayout locale={locale} title="Lean 4 Literate Proof Demo · Aya's Blog">
-  <div class="relative w-full py-16 lg:mx-auto lg:max-w-4xl lg:pt-20 lg:pb-32 bg-lightwhite dark:bg-lightblack">
-    <div class="prose dark:prose-invert mx-auto max-w-full px-8 sm:px-16 relative">
-      <header class="mb-10">
-        <h1 class="text-2xl sm:text-3xl font-heading font-bold tracking-tight text-foreground/90 leading-tight">
-          Lean 4 Literate Proof Pipeline
-        </h1>
-        <p class="mt-2 text-sm text-foreground/50 font-heading">
-          Powered by SubVerso → ProofArtifact IR → Astro Static HTML + Progressive Infoview
-        </p>
-        <div class="mt-6 h-px bg-gradient-to-r from-foreground/[0.08] via-foreground/[0.06] to-transparent" />
-      </header>
+<BaseLayout locale={locale} title="Lean 4 Literate Proof Demo · Aya's Blog" showProgress>
+  <div class="relative z-10 mx-auto max-w-[880px] pt-10 pb-6 sm:pt-12">
+    <header class="text-center mb-8">
+      <div class="font-heading text-[13.5px] tracking-[0.08em] text-[var(--teal)] mb-2">
+        Mechanized Mathematics · SubVerso Pipeline
+      </div>
+      <h1 class="text-2xl sm:text-[31px] font-heading font-semibold tracking-[0.01em] text-[var(--heading)] leading-[1.34]">
+        Lean 4 Literate Proof Pipeline
+      </h1>
+      <p class="mt-2 font-mainpage text-[15px] text-[var(--muted)]">
+        SubVerso → ProofArtifact IR → Astro Static HTML + Progressive Infoview
+      </p>
+      <BohemianFrieze variant="headpiece" />
+    </header>
 
-      <article>
+    <article class="prose dark:prose-invert max-w-none">
+      <div class="max-w-[640px] mx-auto">
         <p>
           下面展示了从 <code>proofs/lean/BlogProofs/NatArithmetic.lean</code> 通过 SubVerso 提取出的
           Lean 4 证明切片。悬停在标识符上可查看类型与文档，点击 tactic 行（或按方向键）可步进查看右侧的
           Infoview 证明目标，也可以点击 <code>Show all goals</code> 展开全部中间状态，或点击
           <code>Lean4Web ↗</code> 在浏览器中直接打开运行。
         </p>
+      </div>
 
-        <Fragment set:html={addZeroHtml} />
+      <Fragment set:html={addZeroHtml} />
 
+      <div class="max-w-[640px] mx-auto">
         <p>
           对自然数加法交换律，我们可以沿着 <code>induction</code> 的每个分支逐步查看假设与目标的演化：
         </p>
+      </div>
 
-        <Fragment set:html={addCommHtml} />
+      <Fragment set:html={addCommHtml} />
 
+      <div class="max-w-[640px] mx-auto">
         <p>
           编译器诊断与 <code>#check</code> / <code>#eval</code> 输出也会统一收集到同一个 Infoview 面板中：
         </p>
+      </div>
 
-        <Fragment set:html={checkHtml} />
-      </article>
-    </div>
+      <Fragment set:html={checkHtml} />
+    </article>
+
+    <BohemianFrieze variant="colophon" />
   </div>
 
   <script>

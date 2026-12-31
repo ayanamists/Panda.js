@@ -1,13 +1,16 @@
 ---
 import CalligraphyName from '../../components/CalligraphyName/CalligraphyName.astro';
+import PostDate from '../../components/PostDate.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { LOCALES, type Locale } from '../../lib/i18n';
+import { getPublishedPostsByLocale } from '../../lib/posts';
 
 export function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }));
 }
 
 const { locale } = Astro.params as { locale: Locale };
+const recentPosts = (await getPublishedPostsByLocale(locale)).slice(0, 5);
 
 const researchItems = [
   'Functional Programming',
@@ -22,149 +25,338 @@ const engineeringItems = [
   'Docker & CI/CD',
   'VSCode / Emacs',
 ];
+
+const bibtexOOPSLA = `@article{li2025bytecode,
+  author  = {Li, Chenxi and Lin, Haoran and Tan, Tian and Li, Yue},
+  title   = {Two Approaches to Fast Bytecode Frontend for Static Analysis},
+  journal = {Proc. ACM Program. Lang.},
+  volume  = {9},
+  number  = {OOPSLA2},
+  articleno = {303},
+  year    = {2025},
+  doi     = {10.1145/3763081}
+}`;
+
+const copy = {
+  'zh-cn': {
+    pubCap: '学术论文',
+    discCap: '研究与工程',
+    blogCap: '博客',
+    penseeCap: '箴言',
+    allPosts: '全部文章 →',
+    gardenLink: '格言园地 →',
+    leadLine1: '游走于理论与工程之间',
+    leadLine2: '关注编程语言、静态分析、数理逻辑与机械化证明。',
+  },
+  en: {
+    pubCap: 'Publications',
+    discCap: 'Research & Engineering',
+    blogCap: 'Blog',
+    penseeCap: 'Pensées',
+    allPosts: 'All Posts →',
+    gardenLink: 'Mottos →',
+    leadLine1: 'Working at the intersection of theory and practice',
+    leadLine2: 'programming languages, static analysis, and mechanized logic.',
+  },
+  ja: {
+    pubCap: '学術論文',
+    discCap: '研究と工学',
+    blogCap: 'ブログ',
+    penseeCap: '箴言',
+    allPosts: 'すべての記事 →',
+    gardenLink: 'モットー →',
+    leadLine1: '理論と実践の交差点で',
+    leadLine2: 'プログラミング言語・静的解析・数理論理・形式証明を探求しています。',
+  },
+}[locale];
 ---
 
 <BaseLayout locale={locale}>
-  <main>
-    <div class="min-h-[calc(100vh-2.5rem)] flex items-center justify-center px-6 md:px-12">
-      <div class="w-full max-w-xl py-12 md:py-16">
-        {/* ── Identity ── */}
-        <header class="mb-4">
-          <div class="mb-5 select-none" aria-hidden="true">
-            <span class="font-serif italic text-primary/20 tracking-[0.3em] text-base">
-              Γ <span class="not-italic text-primary/15">⊢</span> λx.x
-              <span class="not-italic text-primary/15 mx-0.5">:</span>
-              ∀α. α → α
+  <main class="relative z-10">
+    {/* ── BAND 1: TITLE FOLIO (扉页) ── */}
+    <section class="text-center pt-10 pb-11 sm:pt-12 sm:pb-12 border-b border-[var(--rule)]">
+      <div class="ornament-rule mb-5" aria-hidden="true"><span>◆ ✦ ◆</span></div>
+
+      <div class="mb-4 font-heading italic text-[17px] tracking-[0.04em] text-[var(--teal)] select-none">
+        Γ <span class="not-italic opacity-70 mx-0.5">⊢</span> λx. x
+        <span class="not-italic opacity-70 mx-1">:</span>
+        ∀α. α → α
+      </div>
+
+      <div class="inline-flex items-center gap-5 sm:gap-7">
+        <span class="text-[var(--gold)]/65 text-[11px] select-none" aria-hidden="true">✦</span>
+        <h1>
+          <CalligraphyName class="text-5xl sm:text-[72px] text-[var(--heading)]" />
+        </h1>
+        <span class="text-[var(--gold)]/65 text-[11px] select-none" aria-hidden="true">✦</span>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
+        <span class="font-heading text-[15px] tracking-[0.14em] text-[var(--ruby)] uppercase font-medium">
+          Li Chenxi
+        </span>
+        <span class="text-[12.5px] text-[var(--muted)] tracking-[0.02em] font-mono">
+          /liˇ ʈʂʰənˊ ɕiˉ/
+        </span>
+      </div>
+
+      <p class="mt-5 mx-auto max-w-2xl font-mainpage text-[18px] leading-[1.85] text-[var(--ink)]">
+        {copy.leadLine1}
+        <span class="mx-1.5 text-[var(--gold)]/70">——</span>
+        <br class="hidden sm:inline" />
+        {copy.leadLine2}
+      </p>
+
+      <div class="mt-3.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[14.5px] text-[var(--muted)] font-mainpage">
+        <span>B.Eng., Sun Yat-sen University</span>
+        <span class="text-[var(--gold)]/45">·</span>
+        <span>M.Eng., Nanjing University</span>
+        <span class="text-[var(--gold)]/45">·</span>
+        <span>Currently at Meituan</span>
+        <span class="text-[var(--gold)]/45">·</span>
+        <span class="inline-flex items-center gap-1 text-[var(--ruby)]">
+          <svg viewBox="0 0 24 24" class="w-2.5 h-2.5 fill-current" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+          <span class="font-heading italic tracking-[0.02em]">In love</span>
+        </span>
+      </div>
+    </section>
+
+    {/* ── BAND 2: PUBLICATIONS | RESEARCH & ENGINEERING ── */}
+    <section class="grid grid-cols-1 lg:grid-cols-[1.25fr_0.95fr] gap-10 lg:gap-12 py-11 border-b border-[var(--rule)]">
+      <div>
+        <div class="flex items-baseline justify-between mb-4">
+          <h2 class="font-heading text-[13.5px] font-semibold tracking-[0.12em] uppercase text-[var(--teal)]">
+            {copy.pubCap}
+          </h2>
+        </div>
+
+        <article>
+          <div class="flex items-baseline justify-between gap-4">
+            <h3 class="font-heading text-[19.5px] font-semibold leading-[1.35] text-[var(--heading)]">
+              Two Approaches to Fast Bytecode Frontend for Static Analysis
+            </h3>
+            <span class="font-mono text-[11px] tracking-[0.04em] text-[var(--gold)] shrink-0">
+              OOPSLA ’25
             </span>
           </div>
 
-          <h1>
-            <CalligraphyName class="text-4xl md:text-5xl text-foreground" />
-          </h1>
+          <p class="mt-2.5 text-[15px] leading-[1.7] text-[var(--muted)] font-mainpage">
+            <span class="text-[var(--ink)]">Chenxi Li</span>, Haoran Lin, Tian Tan, and Yue Li. (2025).
+            In <em>Proc. ACM Program. Lang.</em> 9, OOPSLA2, Art. 303, 27 pp.
+          </p>
 
-          <div class="mt-1.5 flex items-baseline gap-2.5">
-            <span class="text-base text-foreground/50 tracking-wide font-mainpage">
-              Li Chenxi
-            </span>
-            <span class="text-sm text-foreground/30 tracking-wider font-mono">
-              /liˇ ʈʂʰənˊ ɕiˉ/
-            </span>
-          </div>
-        </header>
-
-        <div class="animate-rule-expand delay-2 my-5">
-          <div class="h-px bg-foreground/10" />
-        </div>
-
-        {/* ── About ── */}
-        <section>
-          <div class="animate-fade-up delay-3 flex items-baseline gap-2.5 mb-2.5">
-            <span class="text-primary font-heading text-base">§</span>
-            <h2 class="text-sm font-heading tracking-[0.2em] uppercase text-foreground/50">
-              About
-            </h2>
-          </div>
-          <div class="animate-fade-up delay-3 leading-snug font-mainpage space-y-1.5">
-            <p class="text-lg text-foreground/80">
-              A programmer working at the intersection of theory and practice.
-            </p>
-            <p class="text-base text-foreground/60">
-              B.Eng., Sun Yat-sen University
-              <span class="mx-1.5 text-foreground/25">·</span>
-              M.Eng., Nanjing University
-            </p>
-            <p class="inline-flex items-center text-base text-foreground/60">
-              <span>Currently at Meituan</span>
-              <span class="mx-1.5 text-foreground/25">·</span>
-              <span class="inline-flex items-center gap-1 text-red-400/80 dark:text-red-400/60">
-                <svg viewBox="0 0 24 24" class="w-2.5 h-2.5 animate-pulse fill-current" aria-hidden="true">
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                </svg>
-                <span class="font-serif italic tracking-wide">In love</span>
-              </span>
-            </p>
-          </div>
-        </section>
-
-        <div class="animate-rule-expand delay-4 my-5">
-          <div class="h-px bg-foreground/10" />
-        </div>
-
-        {/* ── Research & Engineering ── */}
-        <section class="animate-fade-up delay-4">
-          <div class="flex flex-col sm:flex-row gap-6 sm:gap-16">
-            <div class="flex-1">
-              <div class="animate-fade-up delay-4 flex items-baseline gap-2.5 mb-2.5">
-                <span class="text-primary font-heading text-base">§</span>
-                <h2 class="text-sm font-heading tracking-[0.2em] uppercase text-foreground/50">
-                  Research
-                </h2>
-              </div>
-              <ul class="space-y-1">
-                {researchItems.map((item) => (
-                  <li class="text-base text-foreground/70 font-mainpage flex items-baseline gap-2">
-                    <span class="text-primary/40 text-sm">—</span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div class="flex-1">
-              <div class="animate-fade-up delay-5 flex items-baseline gap-2.5 mb-2.5">
-                <span class="text-primary font-heading text-base">§</span>
-                <h2 class="text-sm font-heading tracking-[0.2em] uppercase text-foreground/50">
-                  Engineering
-                </h2>
-              </div>
-              <ul class="space-y-1">
-                {engineeringItems.map((item) => (
-                  <li class="text-base text-foreground/70 font-mainpage flex items-baseline gap-2">
-                    <span class="text-primary/40 text-sm">—</span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <div class="animate-rule-expand delay-6 my-5">
-          <div class="h-px bg-foreground/10" />
-        </div>
-
-        {/* ── Publications ── */}
-        <section>
-          <div class="animate-fade-up delay-6 flex items-baseline gap-2.5 mb-2.5">
-            <span class="text-primary font-heading text-base">§</span>
-            <h2 class="text-sm font-heading tracking-[0.2em] uppercase text-foreground/50">
-              Publications
-            </h2>
-          </div>
-          <div class="animate-fade-up delay-6 text-base leading-snug text-foreground/70 font-mainpage pl-5 -indent-5">
-            <span class="text-primary/50 font-mono text-sm mr-0.5">[1]</span>{' '}
-            <span class="text-foreground/90">Chenxi Li</span>, Haoran Lin, Tian Tan, and Yue Li.
-            (2025).{' '}
+          <div class="mt-4 flex flex-wrap items-center gap-4 text-[12.5px] font-mono">
             <a
               href="https://doi.org/10.1145/3763081"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-foreground/80 underline decoration-foreground/15 underline-offset-2 hover:text-primary hover:decoration-primary/40 transition-colors duration-300"
+              class="text-[var(--teal)] hover:text-[var(--ruby)] underline underline-offset-4 decoration-[var(--rule-strong)] transition-colors duration-150"
             >
-              Two Approaches to Fast Bytecode Frontend for Static Analysis.
-            </a>{' '}
-            In <em>Proc. ACM Program. Lang.</em> 9, OOPSLA2, Art. 303, 27 pp.{' '}
+              doi:10.1145/3763081 ↗
+            </a>
+            <button
+              type="button"
+              data-copy-bibtex
+              data-bibtex={bibtexOOPSLA}
+              class="border border-[var(--rule-strong)] px-2.5 py-0.5 text-[11.5px] text-[var(--gold)] hover:border-[var(--ruby)] hover:text-[var(--ruby)] transition-colors duration-150 cursor-pointer bg-transparent"
+            >
+              Copy BibTeX
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <div class="lg:border-l lg:border-[var(--rule)] lg:pl-10">
+        <div class="flex items-baseline justify-between mb-4">
+          <h2 class="font-heading text-[13.5px] font-semibold tracking-[0.12em] uppercase text-[var(--teal)]">
+            {copy.discCap}
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-[1.15fr_0.85fr] gap-6">
+          <div>
+            <h3 class="font-heading text-[12px] font-semibold tracking-[0.12em] uppercase text-[var(--ruby)] mb-2.5">
+              Research
+            </h3>
+            <ul class="space-y-2">
+              {researchItems.map((item) => (
+                <li class="flex items-baseline gap-2.5 text-[15px] leading-snug font-mainpage text-[var(--ink)]">
+                  <span class="text-[7px] text-[var(--gold)] shrink-0" aria-hidden="true">◆</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="font-heading text-[12px] font-semibold tracking-[0.12em] uppercase text-[var(--ruby)] mb-2.5">
+              Engineering
+            </h3>
+            <ul class="space-y-2">
+              {engineeringItems.map((item) => (
+                <li class="flex items-baseline gap-2.5 text-[15px] leading-snug font-mainpage text-[var(--ink)]">
+                  <span class="text-[7px] text-[var(--teal)] shrink-0" aria-hidden="true">◆</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* ── BAND 3: BLOG | PENSÉES ── */}
+    <section class="grid grid-cols-1 lg:grid-cols-[1.25fr_0.95fr] gap-10 lg:gap-12 pt-11">
+      <div>
+        <div class="flex items-baseline justify-between mb-4">
+          <h2 class="font-heading text-[13.5px] font-semibold tracking-[0.12em] uppercase text-[var(--teal)]">
+            {copy.blogCap}
+          </h2>
+          <a
+            href={`/${locale}/posts`}
+            class="font-heading text-[13.5px] text-[var(--gold)] hover:text-[var(--ruby)] transition-colors duration-150"
+          >
+            {copy.allPosts}
+          </a>
+        </div>
+
+        <ul class="space-y-1">
+          {recentPosts.map((post) => (
+            <li>
+              <a
+                href={`/${locale}/posts/${post.slug}`}
+                class="group flex items-baseline justify-between gap-5 py-2 transition-colors duration-150"
+              >
+                <span class="font-heading text-[17px] leading-[1.5] text-[var(--ink)] group-hover:text-[var(--ruby)] transition-colors duration-150">
+                  {post.entry.data.title}
+                </span>
+                <span class="shrink-0">
+                  <PostDate date={post.entry.data.date} compact />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <aside class="lg:border-l lg:border-[var(--rule)] lg:pl-10 flex flex-col justify-between gap-6">
+        <div>
+          <div class="flex items-baseline justify-between mb-4">
+            <h2 class="font-heading text-[13.5px] font-semibold tracking-[0.12em] uppercase text-[var(--teal)]">
+              {copy.penseeCap}
+            </h2>
             <a
-              href="https://doi.org/10.1145/3763081"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-primary/60 font-mono text-sm hover:text-primary transition-colors duration-300"
+              href={`/${locale}/favorites/mottos`}
+              class="font-heading text-[13.5px] text-[var(--gold)] hover:text-[var(--ruby)] transition-colors duration-150"
             >
-              doi↗
+              {copy.gardenLink}
             </a>
           </div>
-        </section>
-      </div>
-    </div>
+
+          <div
+            data-pensee-box
+            role="button"
+            tabindex="0"
+            class="p-5 border border-[var(--rule)] border-t-2 border-t-[var(--gold)] bg-[var(--sheet-sub)] hover:border-[var(--rule-strong)] transition-colors duration-150 cursor-pointer"
+          >
+            <div class="flex items-center justify-between font-heading text-[12.5px] tracking-[0.04em] text-[var(--muted)] mb-2.5">
+              <span class="text-[var(--ruby)]">✦</span>
+              <span data-pensee-idx class="tabular-nums">1 / 4 ↻</span>
+            </div>
+            <p
+              data-pensee-text
+              class="font-mainpage italic text-[16.5px] leading-[1.72] text-[var(--heading)] mb-3 transition-opacity duration-150"
+            >
+              “Young man, in mathematics you don’t understand things. You just get used to them.”
+            </p>
+            <div data-pensee-author class="font-heading text-[13.5px] text-[var(--gold)]">
+              — John von Neumann
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-between text-[13.5px] font-heading text-[var(--muted)]">
+          <span>Lean 4 Literate Proofs</span>
+          <a
+            href={`/${locale}/proofs/lean-demo`}
+            class="text-[var(--teal)] hover:text-[var(--ruby)] transition-colors duration-150"
+          >
+            Interactive Demo →
+          </a>
+        </div>
+      </aside>
+    </section>
   </main>
 </BaseLayout>
+
+<script>
+  const PENSEES = [
+    [
+      '“Young man, in mathematics you don’t understand things. You just get used to them.”',
+      '— John von Neumann',
+    ],
+    [
+      '“It is not only the violin that shapes the violinist, we are all shaped by the tools we train ourselves to use.”',
+      '— Edsger W. Dijkstra',
+    ],
+    [
+      '“Stop reading when you get bored, or the material gets too complicated, or too much specialist knowledge is needed, or the writing is bad.”',
+      '— Richard Bird',
+    ],
+    ['“わたし、気になります！”', '— 千反田える · 古典部'],
+  ];
+
+  function initHomeInteractions() {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-bibtex]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.bibtex ?? '';
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => {
+            btn.textContent = 'Copy BibTeX';
+          }, 1500);
+        } catch {
+          btn.textContent = 'Failed';
+        }
+      });
+    });
+
+    const pBox = document.querySelector<HTMLElement>('[data-pensee-box]');
+    if (pBox && !pBox.dataset.bound) {
+      pBox.dataset.bound = 'true';
+      let idx = 0;
+      const textEl = pBox.querySelector<HTMLElement>('[data-pensee-text]');
+      const authEl = pBox.querySelector<HTMLElement>('[data-pensee-author]');
+      const idxEl = pBox.querySelector<HTMLElement>('[data-pensee-idx]');
+
+      const cycle = () => {
+        idx = (idx + 1) % PENSEES.length;
+        if (textEl) {
+          textEl.style.opacity = '0';
+          setTimeout(() => {
+            textEl.textContent = PENSEES[idx][0];
+            if (authEl) authEl.textContent = PENSEES[idx][1];
+            if (idxEl) idxEl.textContent = `${idx + 1} / ${PENSEES.length} ↻`;
+            textEl.style.opacity = '1';
+          }, 120);
+        }
+      };
+
+      pBox.addEventListener('click', cycle);
+      pBox.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          cycle();
+        }
+      });
+    }
+  }
+
+  document.addEventListener('astro:page-load', initHomeInteractions);
+  if (document.readyState !== 'loading') initHomeInteractions();
+</script>

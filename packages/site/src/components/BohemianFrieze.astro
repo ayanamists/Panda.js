@@ -1,0 +1,28 @@
+---
+interface Props {
+  variant?: 'headpiece' | 'colophon';
+}
+
+const { variant = 'headpiece' } = Astro.props;
+---
+
+<div class={`bohemian-frieze bohemian-frieze-${variant} ${variant === 'colophon' ? 'colophon' : ''}`} aria-hidden="true">
+  <img
+    src="/imgs/ornaments/frieze-light.webp"
+    alt=""
+    width="960"
+    height="174"
+    loading={variant === 'colophon' ? 'lazy' : 'eager'}
+    decoding="async"
+    class="frieze-light block dark:hidden"
+  />
+  <img
+    src="/imgs/ornaments/frieze-dark.webp"
+    alt=""
+    width="960"
+    height="164"
+    loading={variant === 'colophon' ? 'lazy' : 'eager'}
+    decoding="async"
+    class="frieze-dark hidden dark:block"
+  />
+</div>

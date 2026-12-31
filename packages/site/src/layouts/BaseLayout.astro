@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import SiteNavbar from '../components/SiteNavbar.astro';
 import type { Locale } from '../lib/i18n';
 import '../styles/globals.css';
@@ -10,14 +11,16 @@ interface Props {
   locale: Locale;
   title?: string;
   description?: string;
-  includeKatex?: boolean;
+  wide?: boolean;
+  showProgress?: boolean;
 }
 
 const {
   locale,
   title = "Aya's Blog",
-  description = 'A site powered by Astro, Unified, and Lean 4 literate proofs',
-  includeKatex = false,
+  description = 'Programming languages, static analysis, mathematical logic, and mechanized proofs',
+  wide = false,
+  showProgress = false,
 } = Astro.props;
 ---
 
@@ -33,23 +36,92 @@ const {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&family=Jost:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap"
     />
-    {includeKatex && <slot name="head" />}
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"
+    />
+    <ClientRouter />
     <script is:inline>
       (() => {
-        try {
-          const saved = localStorage.getItem('theme');
-          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (!saved && prefersDark)) {
-            document.documentElement.classList.add('dark');
-          }
-        } catch {}
+        const applyTheme = (doc) => {
+          try {
+            const saved = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isDark = saved === 'dark' || (!saved && prefersDark);
+            doc.documentElement.classList.toggle('dark', isDark);
+          } catch {}
+        };
+        applyTheme(document);
+        document.addEventListener('astro:before-swap', (event) => {
+          applyTheme(event.newDocument);
+        });
       })();
     </script>
   </head>
   <body class="text-foreground bg-background">
-    <SiteNavbar locale={locale} currentPath={Astro.url.pathname} />
-    <slot />
+    {showProgress && <div class="progress-thread" id="reading-progress" aria-hidden="true" />}
+
+    <div class="folio-outer">
+      <div class={`folio-sheet ${wide ? 'folio-wide' : ''}`} id="folio-sheet">
+        {/* Crisp Architectural Corner Miters (aligned cleanly to the inner frame) */}
+        <svg class="corner-jewel cj-tl" viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M0.75 26 V0.75 H26" fill="none" stroke="currentColor" stroke-width="1.2" />
+          <path d="M5.5 16 V5.5 H16" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.72" />
+          <path d="M10.5 7.5 L13.5 10.5 L10.5 13.5 L7.5 10.5 Z" fill="currentColor" opacity="0.82" />
+          <circle cx="26" cy="0.75" r="1.15" fill="currentColor" />
+          <circle cx="0.75" cy="26" r="1.15" fill="currentColor" />
+        </svg>
+        <svg class="corner-jewel cj-tr" viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M0.75 26 V0.75 H26" fill="none" stroke="currentColor" stroke-width="1.2" />
+          <path d="M5.5 16 V5.5 H16" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.72" />
+          <path d="M10.5 7.5 L13.5 10.5 L10.5 13.5 L7.5 10.5 Z" fill="currentColor" opacity="0.82" />
+          <circle cx="26" cy="0.75" r="1.15" fill="currentColor" />
+          <circle cx="0.75" cy="26" r="1.15" fill="currentColor" />
+        </svg>
+        <svg class="corner-jewel cj-bl" viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M0.75 26 V0.75 H26" fill="none" stroke="currentColor" stroke-width="1.2" />
+          <path d="M5.5 16 V5.5 H16" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.72" />
+          <path d="M10.5 7.5 L13.5 10.5 L10.5 13.5 L7.5 10.5 Z" fill="currentColor" opacity="0.82" />
+          <circle cx="26" cy="0.75" r="1.15" fill="currentColor" />
+          <circle cx="0.75" cy="26" r="1.15" fill="currentColor" />
+        </svg>
+        <svg class="corner-jewel cj-br" viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M0.75 26 V0.75 H26" fill="none" stroke="currentColor" stroke-width="1.2" />
+          <path d="M5.5 16 V5.5 H16" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.72" />
+          <path d="M10.5 7.5 L13.5 10.5 L10.5 13.5 L7.5 10.5 Z" fill="currentColor" opacity="0.82" />
+          <circle cx="26" cy="0.75" r="1.15" fill="currentColor" />
+          <circle cx="0.75" cy="26" r="1.15" fill="currentColor" />
+        </svg>
+
+        <SiteNavbar locale={locale} currentPath={Astro.url.pathname} />
+        <slot />
+      </div>
+    </div>
+
+    <script>
+      function initFolioChrome() {
+        const prog = document.getElementById('reading-progress');
+        if (prog && !prog.dataset.progBound) {
+          prog.dataset.progBound = 'true';
+          const updateProgress = () => {
+            const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const ratio = Math.max(0, Math.min(1, window.scrollY / max));
+            prog.style.transform = `scaleX(${ratio.toFixed(4)})`;
+          };
+          updateProgress();
+          window.addEventListener('scroll', updateProgress, { passive: true });
+          document.addEventListener(
+            'astro:before-preparation',
+            () => window.removeEventListener('scroll', updateProgress),
+            { once: true },
+          );
+        }
+      }
+
+      document.addEventListener('astro:page-load', initFolioChrome);
+      if (document.readyState !== 'loading') initFolioChrome();
+    </script>
   </body>
 </html>

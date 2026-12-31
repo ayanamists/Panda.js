@@ -1,16 +1,27 @@
-/* Language-specific prose font stacks:
-   English uses serif/italic; CJK italics switch to 楷体 (KaiTi) / Kyokasho. */
+/* Unified Typographic System:
+   - Latin: Newsreader (Variable Optical Size 6..72, weights 400/500/600 + true italic)
+     for crisp editorial headlines and effortless digital reading.
+   - Simplified Chinese: LXGW WenKai (genuine 400 Regular + 700 Bold, ZERO faux-bold)
+     for warm, even typographic color with zero Songti screen glare.
+   - Japanese: Newsreader + Noto Serif JP / Shippori Mincho. */
+
 html[lang="zh-cn"] {
-  --prose-body-font: var(--font-serif-en), Palatino, Georgia, 'Linux Libertine O', 'Noto Serif CJK SC', 'Songti SC', 'SimSun', serif;
-  --prose-italic-font: var(--font-serif-en), Palatino, Georgia, 'Linux Libertine O', 'KaiTi', 'STKaiti', 'AR PL UKai CN', serif;
+  --font-display: 'Newsreader', 'LXGW WenKai', Georgia, serif;
+  --font-wenkai: 'Newsreader', 'LXGW WenKai', Georgia, serif;
+  --prose-body-font: 'Newsreader', 'LXGW WenKai', Georgia, serif;
+  --prose-italic-font: 'Newsreader', 'LXGW WenKai', Georgia, serif;
 }
 
 html[lang="ja"] {
-  --prose-body-font: var(--font-serif-en), Palatino, Georgia, 'Linux Libertine O', 'Noto Serif CJK JP', 'Toppan Bunkyu Midashi Min Std', 'MS Mincho', YuMincho, serif;
-  --prose-italic-font: var(--font-serif-en), Palatino, Georgia, 'Linux Libertine O', YuKyokasho, 'UD Digi Kyokasho', serif;
+  --font-display: 'Newsreader', 'Noto Serif JP', 'Noto Serif CJK JP', Georgia, serif;
+  --font-wenkai: 'Newsreader', 'Noto Serif JP', YuMincho, serif;
+  --prose-body-font: 'Newsreader', 'Noto Serif JP', 'Noto Serif CJK JP', 'MS Mincho', YuMincho, Georgia, serif;
+  --prose-italic-font: 'Newsreader', YuKyokasho, 'UD Digi Kyokasho', 'LXGW WenKai', serif;
 }
 
 html[lang="en"] {
-  --prose-body-font: var(--font-serif-en), Palatino, Georgia, 'Linux Libertine O', serif;
-  --prose-italic-font: var(--font-serif-en), Palatino, Georgia, 'Linux Libertine O', serif;
+  --font-display: 'Newsreader', Georgia, serif;
+  --font-wenkai: 'Newsreader', Georgia, serif;
+  --prose-body-font: 'Newsreader', Georgia, serif;
+  --prose-italic-font: 'Newsreader', Georgia, serif;
 }

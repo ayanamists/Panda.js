@@ -23,34 +23,80 @@ function groupByYear(list: ParsedPost[]): [string, ParsedPost[]][] {
 }
 
 const years = groupByYear(posts);
+
+const catCounts = new Map<string, number>();
+for (const p of posts) {
+  for (const c of p.entry.data.categories) {
+    catCounts.set(c, (catCounts.get(c) ?? 0) + 1);
+  }
+}
+const categories = Array.from(catCounts.entries())
+  .sort((a, b) => b[1] - a[1])
+  .map(([name]) => name);
+
+const allLabel = locale === 'zh-cn' ? '全部' : locale === 'ja' ? 'すべて' : 'All';
 ---
 
 <BaseLayout locale={locale} title="Archive · Aya's Blog">
-  <main class="mx-auto w-full max-w-2xl px-6 py-16 lg:py-24">
-    <header class="mb-16">
-      <h1 class="font-heading text-sm uppercase tracking-[0.2em] text-foreground/40">
-        Archive
-      </h1>
-      <div class="mt-4 h-px bg-gradient-to-r from-foreground/[0.08] via-foreground/[0.08] to-transparent" />
+  <main class="relative z-10 mx-auto w-full max-w-3xl py-10 sm:py-14">
+    <header class="mb-10">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h1 class="font-heading text-2xl sm:text-[32px] font-semibold tracking-[0.01em] text-[var(--heading)]">
+          Archive
+        </h1>
+        <span class="font-heading text-[14px] text-[var(--muted)] tabular-nums" data-archive-count>
+          {posts.length} posts
+        </span>
+      </div>
+
+      {/* Zero-reload category filter strip with clean solid ruby active rule */}
+      {categories.length > 0 && (
+        <div
+          class="mt-6 border-b border-[var(--rule)] flex flex-wrap items-center gap-x-6 gap-y-2"
+          data-cat-strip
+        >
+          <button
+            type="button"
+            data-cat-btn="all"
+            class="relative pb-2.5 cat-tab-active font-heading text-[15px] text-[var(--heading)] font-medium cursor-pointer bg-transparent transition-colors duration-150"
+            aria-pressed="true"
+          >
+            {allLabel}
+          </button>
+          {categories.map((cat) => (
+            <button
+              type="button"
+              data-cat-btn={cat}
+              class="relative pb-2.5 font-heading text-[15px] text-[var(--muted)] hover:text-[var(--heading)] cursor-pointer bg-transparent transition-colors duration-150"
+              aria-pressed="false"
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
     </header>
 
-    <div class="space-y-12">
+    <div class="space-y-10" data-archive-years>
       {years.map(([year, yearPosts]) => (
-        <section>
-          <h2 class="font-heading text-xs uppercase tracking-[0.2em] text-foreground/25 mb-4">
+        <section data-year-group class="grid grid-cols-1 sm:grid-cols-[5.5rem_1fr] gap-2 sm:gap-8 items-baseline pt-6 border-t border-[var(--rule)] first:border-t-0 first:pt-0">
+          <h2 class="font-heading text-[15px] font-semibold tracking-[0.04em] text-[var(--gold)] tabular-nums">
             {year}
           </h2>
-          <ul>
+          <ul class="space-y-0.5">
             {yearPosts.map((post) => (
-              <li>
+              <li
+                data-post-item
+                data-categories={post.entry.data.categories.join('|')}
+              >
                 <a
                   href={`/${locale}/posts/${post.slug}`}
-                  class="group flex items-baseline justify-between gap-4 py-2.5 transition-colors duration-200"
+                  class="group flex items-baseline justify-between gap-5 py-2.5 transition-colors duration-150"
                 >
-                  <span class="text-[15px] text-foreground/70 group-hover:text-foreground/95 transition-colors duration-200 font-mainpage leading-snug">
+                  <span class="text-[17px] text-[var(--ink)] group-hover:text-[var(--ruby)] transition-colors duration-150 font-heading leading-[1.5]">
                     {post.entry.data.title}
                   </span>
-                  <span class="shrink-0 hidden sm:block">
+                  <span class="shrink-0">
                     <PostDate date={post.entry.data.date} compact />
                   </span>
                 </a>
@@ -62,3 +108,54 @@ const years = groupByYear(posts);
     </div>
   </main>
 </BaseLayout>
+
+<script>
+  function initArchiveFilter() {
+    const strip = document.querySelector<HTMLElement>('[data-cat-strip]');
+    const countEl = document.querySelector<HTMLElement>('[data-archive-count]');
+    if (!strip) return;
+
+    const buttons = Array.from(strip.querySelectorAll<HTMLButtonElement>('[data-cat-btn]'));
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-post-item]'));
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-year-group]'));
+
+    const applyFilter = (selected: string, activeBtn: HTMLButtonElement) => {
+      buttons.forEach((b) => {
+        const isOn = b === activeBtn;
+        b.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        b.classList.toggle('text-[var(--heading)]', isOn);
+        b.classList.toggle('font-medium', isOn);
+        b.classList.toggle('cat-tab-active', isOn);
+        b.classList.toggle('text-[var(--muted)]', !isOn);
+      });
+
+      let visibleCount = 0;
+      items.forEach((item) => {
+        const cats = (item.dataset.categories ?? '').split('|').filter(Boolean);
+        const match = selected === 'all' || cats.includes(selected);
+        item.hidden = !match;
+        if (match) visibleCount++;
+      });
+
+      groups.forEach((group) => {
+        const hasVisible = Array.from(group.querySelectorAll<HTMLElement>('[data-post-item]')).some(
+          (i) => !i.hidden,
+        );
+        group.hidden = !hasVisible;
+      });
+
+      if (countEl) {
+        countEl.textContent = `${visibleCount} ${visibleCount === 1 ? 'post' : 'posts'}`;
+      }
+    };
+
+    buttons.forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => applyFilter(btn.dataset.catBtn ?? 'all', btn));
+    });
+  }
+
+  document.addEventListener('astro:page-load', initArchiveFilter);
+  if (document.readyState !== 'loading') initArchiveFilter();
+</script>

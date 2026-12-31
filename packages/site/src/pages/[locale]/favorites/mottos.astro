@@ -1,4 +1,5 @@
 ---
+import BohemianFrieze from '../../../components/BohemianFrieze.astro';
 import QuoteCard from '../../../components/QuoteCard.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getMessages, LOCALES, type Locale } from '../../../lib/i18n';
@@ -23,7 +24,7 @@ const quotes = [
     author: 'John Von Neumann',
     from: 'Quoted from The Dancing Wu Li Masters: An Overview of the New Physics. By Gary Zukav',
     originURL: 'https://todayinsci.com/V/VonNeumann_John/VonNeumannJohn-UnderstandQuote500px.htm',
-    avatarURL: 'https://www.ias.edu/sites/default/files/styles/portrait/public/images/scholars/6647.jpg?itok=Tq-b7DF5',
+    avatarURL: 'https://upload.wikimedia.org/wikipedia/commons/5/5e/JohnvonNeumann-LosAlamos.gif',
   },
   {
     text: 'Stop reading when you get bored, or the material gets too complicated, or too much specialist knowledge is needed, or the writing is bad.',
@@ -41,17 +42,59 @@ const quotes = [
     avatarURL: 'https://livedoor.blogimg.jp/acideigakan/imgs/f/5/f5af7021.jpg',
   },
 ];
+
+const drawLabel = locale === 'zh-cn' ? '抽一签 ↻' : locale === 'ja' ? '一枚引く ↻' : 'Draw One ↻';
 ---
 
 <BaseLayout locale={locale} title={`${messages.Favorites.mottos} · Aya's Blog`}>
-  <main class="w-full max-w-2xl mx-auto px-6 py-8 lg:py-12">
-    <h1 class="text-2xl font-heading tracking-tight text-center mb-8">
-      {messages.Favorites.mottos}
-    </h1>
-    <div class="flex flex-col gap-4">
-      {quotes.map((q) => (
-        <QuoteCard {...q} />
+  <main class="relative z-10 w-full max-w-3xl mx-auto py-10 lg:py-14">
+    <header class="text-center mb-10">
+      <div class="ornament-rule mb-4" aria-hidden="true"><span>◆ ✦ ◆</span></div>
+      <h1 class="text-3xl font-heading tracking-[0.12em] text-[var(--heading)] mb-4">
+        {messages.Favorites.mottos}
+      </h1>
+      <button
+        type="button"
+        data-draw-motto
+        class="border border-[var(--rule-strong)] px-4 py-1.5 font-heading text-[14.5px] tracking-[0.06em] text-[var(--gold)] hover:border-[var(--ruby)] hover:text-[var(--ruby)] hover:bg-[var(--gold)]/8 transition-colors duration-150 cursor-pointer"
+      >
+        ✦ {drawLabel}
+      </button>
+    </header>
+
+    <div class="flex flex-col gap-5" data-motto-list>
+      {quotes.map((q, idx) => (
+        <div data-motto-card={idx} class="transition-all duration-300">
+          <QuoteCard {...q} />
+        </div>
       ))}
     </div>
+
+    <BohemianFrieze variant="colophon" />
   </main>
 </BaseLayout>
+
+<script>
+  function initMottosDraw() {
+    const btn = document.querySelector<HTMLButtonElement>('[data-draw-motto]');
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-motto-card]'));
+    if (!btn || cards.length === 0 || btn.dataset.bound) return;
+    btn.dataset.bound = 'true';
+    let last = -1;
+
+    btn.addEventListener('click', () => {
+      let next = Math.floor(Math.random() * cards.length);
+      if (cards.length > 1 && next === last) next = (next + 1) % cards.length;
+      last = next;
+
+      cards.forEach((card, i) => {
+        const picked = i === next;
+        card.style.opacity = picked ? '1' : '0.45';
+      });
+      cards[next].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initMottosDraw);
+  if (document.readyState !== 'loading') initMottosDraw();
+</script>

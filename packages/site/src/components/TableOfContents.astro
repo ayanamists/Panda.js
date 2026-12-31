@@ -6,7 +6,16 @@ interface Props {
 }
 
 const { headings } = Astro.props;
-const items = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+const items = headings.filter((h) => h.depth >= 2 && h.depth <= 4 && h.slug !== 'footnote-label');
+
+function cleanHeadingText(raw: string): string {
+  return raw
+    .replace(/^§\s*/, '')
+    // KaTeX emits MathML + LaTeX annotation + HTML text (e.g. "λ\\lambdaλ")
+    .replace(/([^\s])\\[a-zA-Z]+\1/g, '$1')
+    .replace(/\\[a-zA-Z]+/g, '')
+    .trim();
+}
 
 interface TocNode {
   slug: string;
@@ -19,7 +28,7 @@ function buildTree(flat: MarkdownHeading[]): TocNode[] {
   const root: TocNode[] = [];
   const stack: TocNode[] = [];
   for (const h of flat) {
-    const node: TocNode = { slug: h.slug, text: h.text.replace(/^§\s*/, ''), depth: h.depth, children: [] };
+    const node: TocNode = { slug: h.slug, text: cleanHeadingText(h.text), depth: h.depth, children: [] };
     while (stack.length > 0 && stack[stack.length - 1].depth >= node.depth) {
       stack.pop();
     }
@@ -37,44 +46,61 @@ const tree = buildTree(items);
 ---
 
 {tree.length > 0 && (
-  <div class="xl:absolute xl:-right-8 mt-2">
-    <div class="xl:fixed xl:max-w-xs">
-      <nav class="toc font-heading text-[12px]" aria-label="Table of contents">
-        <ul>
-          {tree.map((node) => (
-            <li>
-              <a id={`toc-${node.slug}`} href={`#${node.slug}`}>{node.text}</a>
-              {node.children.length > 0 && (
-                <ul>
-                  {node.children.map((child) => (
-                    <li>
-                      <a id={`toc-${child.slug}`} href={`#${child.slug}`}>{child.text}</a>
-                      {child.children.length > 0 && (
-                        <ul>
-                          {child.children.map((grand) => (
-                            <li>
-                              <a id={`toc-${grand.slug}`} href={`#${grand.slug}`}>{grand.text}</a>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </div>
-  </div>
+  <aside class="article-toc-col" aria-label="Table of contents">
+    <div class="toc-heading-label">Contents</div>
+    <nav class="toc" data-toc-nav>
+      <div class="toc-slider" data-toc-slider aria-hidden="true" />
+      <ul>
+        {tree.map((node) => (
+          <li>
+            <a id={`toc-${node.slug}`} href={`#${node.slug}`}>{node.text}</a>
+            {node.children.length > 0 && (
+              <ul>
+                {node.children.map((child) => (
+                  <li>
+                    <a id={`toc-${child.slug}`} href={`#${child.slug}`}>{child.text}</a>
+                    {child.children.length > 0 && (
+                      <ul>
+                        {child.children.map((grand) => (
+                          <li>
+                            <a id={`toc-${grand.slug}`} href={`#${grand.slug}`}>{grand.text}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </aside>
 )}
 
 <script>
-  const headings = Array.from(document.querySelectorAll<HTMLElement>('article h2, article h3, article h4'));
-  if (headings.length > 0) {
+  function initTocScrollspy() {
+    const tocNav = document.querySelector<HTMLElement>('[data-toc-nav]');
+    const slider = tocNav?.querySelector<HTMLElement>('[data-toc-slider]');
+    const headings = Array.from(document.querySelectorAll<HTMLElement>('article h2, article h3, article h4'));
+    if (!tocNav || !slider || headings.length === 0 || tocNav.dataset.tocBound === 'true') return;
+    tocNav.dataset.tocBound = 'true';
+
     let activeId: string | null = null;
     let raf = 0;
+
+    const moveSliderTo = (link: HTMLElement | null) => {
+      if (!link) {
+        slider.style.opacity = '0';
+        return;
+      }
+      const navRect = tocNav.getBoundingClientRect();
+      const linkRect = link.getBoundingClientRect();
+      slider.style.transform = `translateY(${Math.round(linkRect.top - navRect.top)}px)`;
+      slider.style.height = `${Math.round(linkRect.height)}px`;
+      slider.style.opacity = '1';
+    };
 
     const update = () => {
       const threshold = window.innerHeight / 4;
@@ -83,10 +109,15 @@ const tree = buildTree(items);
         if (h.getBoundingClientRect().top > threshold) break;
         if (h.id) next = h.id;
       }
+      if (!next && headings[0]?.id) next = headings[0].id;
       if (next === activeId) return;
       if (activeId) document.getElementById(`toc-${activeId}`)?.classList.remove('active');
       activeId = next;
-      if (activeId) document.getElementById(`toc-${activeId}`)?.classList.add('active');
+      const activeEl = activeId ? document.getElementById(`toc-${activeId}`) : null;
+      if (activeEl) {
+        activeEl.classList.add('active');
+        moveSliderTo(activeEl);
+      }
     };
 
     const onScroll = () => {
@@ -96,5 +127,16 @@ const tree = buildTree(items);
 
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener(
+      'astro:before-preparation',
+      () => {
+        window.removeEventListener('scroll', onScroll);
+        cancelAnimationFrame(raf);
+      },
+      { once: true },
+    );
   }
+
+  document.addEventListener('astro:page-load', initTocScrollspy);
+  if (document.readyState !== 'loading') initTocScrollspy();
 </script>

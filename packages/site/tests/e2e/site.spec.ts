@@ -139,6 +139,67 @@ test('Lean 4 literate proof block supports tactic stepping, hover tooltip, inlin
   expect(pageErrors, pageErrors.join('\n')).toEqual([]);
 });
 
+test('homepage separates Publications and Blog with direct post links and interactive Pensées', async ({ page }) => {
+  await page.goto('/zh-cn');
+  await expect(page.getByRole('heading', { name: '学术论文' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '博客' })).toBeVisible();
+  await expect(page.getByText('Two Approaches to Fast Bytecode Frontend for Static Analysis')).toBeVisible();
+
+  // Clicking Pensées cycles aphorism counter
+  const pensee = page.locator('[data-pensee-box]');
+  await expect(pensee.locator('[data-pensee-idx]')).toHaveText('1 / 4 ↻');
+  await pensee.click();
+  await expect(pensee.locator('[data-pensee-idx]')).toHaveText('2 / 4 ↻');
+
+  // Clicking the first Blog entry navigates directly to the post (no collapse accordion)
+  await page.getByRole('link', { name: /从 Hugo 到 Next\.js/ }).click();
+  await expect(page).toHaveURL(/\/zh-cn\/posts\/migrate\/?$/);
+});
+
+test('archive filters categories without reload', async ({ page }) => {
+  await page.goto('/zh-cn/posts');
+  const countEl = page.locator('[data-archive-count]');
+  const initialCount = await countEl.textContent();
+
+  const catButtons = page.locator('[data-cat-btn]');
+  const totalBtns = await catButtons.count();
+  if (totalBtns > 1) {
+    await catButtons.nth(1).click();
+    await expect(catButtons.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    const filteredCount = await countEl.textContent();
+    expect(filteredCount).not.toBe(initialCount);
+
+    await catButtons.first().click();
+    await expect(countEl).toHaveText(initialCount!);
+  }
+});
+
+test('article promotes footnotes to right-margin sidenotes and loads transparent frieze', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.goto('/zh-cn/posts/lambda-the-origin');
+
+  // Transparent Bohemian frieze headpiece loads cleanly
+  const lightFrieze = page.locator('.bohemian-frieze-headpiece .frieze-light');
+  await expect(lightFrieze).toBeVisible();
+  const natWidth = await lightFrieze.evaluate((img: HTMLImageElement) => img.naturalWidth);
+  expect(natWidth).toBeGreaterThan(200);
+
+  // Footnotes promoted to marginalia sidenotes without vertical overlap
+  const cards = page.locator('#sidenotes-rail .sidenote-card');
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(0);
+
+  const rects = await cards.evaluateAll((els) =>
+    els.map((e) => {
+      const r = e.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom };
+    }),
+  );
+  for (let i = 1; i < rects.length; i++) {
+    expect(rects[i].top).toBeGreaterThanOrEqual(rects[i - 1].bottom - 1);
+  }
+});
+
 test('dark mode switches background and keeps article prose readable (light text on dark bg)', async ({
   page,
 }) => {
@@ -147,29 +208,28 @@ test('dark mode switches background and keeps article prose readable (light text
 
   // Starts in light mode
   expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(false);
-  const lightBodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const lightParaColor = await page.locator('article p').first().evaluate((el) => getComputedStyle(el).color);
 
   // Toggle dark mode
   await page.getByLabel('Theme Switch').click();
-  expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true);
+  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true);
 
   const darkBodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  const darkCardBg = await page
-    .locator('div.bg-lightwhite')
+  const darkSheetBg = await page
+    .locator('.folio-sheet')
     .first()
     .evaluate((el) => getComputedStyle(el).backgroundColor);
   const darkParaColor = await page.locator('article p').first().evaluate((el) => getComputedStyle(el).color);
   const darkHeadingColor = await page.locator('article h2').first().evaluate((el) => getComputedStyle(el).color);
   const darkCodeBg = await page.locator('.code-frame').first().evaluate((el) => getComputedStyle(el).backgroundColor);
 
-  expect(darkBodyBg).toBe('rgb(26, 28, 32)');
-  expect(darkCardBg).toBe('rgb(20, 22, 24)');
-  expect(darkCodeBg).toBe('rgb(27, 30, 35)');
+  // Bohemian Folio dark palette: obsidian-plum velvet outer + salon sheet + warm parchment ink
+  expect(darkBodyBg).toBe('rgb(12, 8, 16)');
+  expect(darkSheetBg).toBe('rgb(23, 16, 28)');
+  expect(darkCodeBg).toBe('rgb(30, 21, 37)');
   expect(darkParaColor).not.toBe(lightParaColor);
-  // Expect Manuscript pearl text (#c4c1b8 = rgb(196, 193, 184)) on dark background
-  expect(darkParaColor).toBe('rgb(196, 193, 184)');
-  expect(darkHeadingColor).toBe('rgb(224, 222, 216)');
+  expect(darkParaColor).toBe('rgb(239, 229, 213)');
+  expect(darkHeadingColor).toBe('rgb(250, 233, 196)');
 
   // Persists across reload and navigation to Lean demo
   await page.reload();
@@ -177,5 +237,5 @@ test('dark mode switches background and keeps article prose readable (light text
   await page.goto('/zh-cn/proofs/lean-demo');
   expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true);
   const darkProofBg = await page.locator('.proof-block').first().evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(darkProofBg).toBe('rgb(27, 30, 35)');
+  expect(darkProofBg).toBe('rgb(30, 21, 37)');
 });
