@@ -13,18 +13,18 @@ const { locale } = Astro.params as { locale: Locale };
 const recentPosts = (await getPublishedPostsByLocale(locale)).slice(0, 5);
 
 const researchItems = [
-  'Functional Programming',
-  'Programming Languages',
-  'Program Analysis',
-  'Mathematical Logic',
-];
+  { label: 'Functional Programming', icon: 'lambda' },
+  { label: 'Programming Languages', icon: 'ast' },
+  { label: 'Program Analysis', icon: 'analysis' },
+  { label: 'Mathematical Logic', icon: 'logic' },
+] as const;
 
 const engineeringItems = [
-  'Web Development',
-  'Compiler',
-  'Docker & CI/CD',
-  'VSCode / Emacs',
-];
+  { label: 'Web & App', icon: 'webapp' },
+  { label: 'Compiler', icon: 'compiler' },
+  { label: 'Homelab', icon: 'homelab' },
+  { label: 'VSCode / Emacs', icon: 'editor' },
+] as const;
 
 const bibtexOOPSLA = `@article{li2025bytecode,
   author  = {Li, Chenxi and Lin, Haoran and Tan, Tian and Li, Yue},
@@ -45,8 +45,6 @@ const copy = {
     penseeCap: '箴言',
     allPosts: '全部文章 →',
     gardenLink: '格言园地 →',
-    leadLine1: '游走于理论与工程之间',
-    leadLine2: '关注编程语言、静态分析、数理逻辑与机械化证明。',
   },
   en: {
     pubCap: 'Publications',
@@ -55,8 +53,6 @@ const copy = {
     penseeCap: 'Pensées',
     allPosts: 'All Posts →',
     gardenLink: 'Mottos →',
-    leadLine1: 'Working at the intersection of theory and practice',
-    leadLine2: 'programming languages, static analysis, and mechanized logic.',
   },
   ja: {
     pubCap: '学術論文',
@@ -65,8 +61,6 @@ const copy = {
     penseeCap: '箴言',
     allPosts: 'すべての記事 →',
     gardenLink: 'モットー →',
-    leadLine1: '理論と実践の交差点で',
-    leadLine2: 'プログラミング言語・静的解析・数理論理・形式証明を探求しています。',
   },
 }[locale];
 ---
@@ -100,22 +94,34 @@ const copy = {
         </span>
       </div>
 
-      <p class="mt-5 mx-auto max-w-2xl font-mainpage text-[18px] leading-[1.85] text-[var(--ink)]">
-        {copy.leadLine1}
-        <span class="mx-1.5 text-[var(--gold)]/70">——</span>
-        <br class="hidden sm:inline" />
-        {copy.leadLine2}
-      </p>
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[14.5px] text-[var(--muted)] font-heading tracking-[0.03em]">
+        <span
+          class="inline-flex items-center gap-2"
+          title="B.Eng., Sun Yat-sen University · M.Eng., Nanjing University"
+        >
+          <svg viewBox="0 0 20 20" class="w-[15px] h-[15px] text-[var(--gold)] shrink-0" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 8L10 4.5 17.5 8 10 11.5 2.5 8z" />
+            <path d="M5.5 9.6v4.1c0 .8 2 1.8 4.5 1.8s4.5-1 4.5-1.8V9.6" />
+            <path d="M17.5 8v4.5" />
+          </svg>
+          <span>SYSU <span class="text-[var(--gold)]/60 mx-0.5">·</span> NJU</span>
+        </span>
 
-      <div class="mt-3.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[14.5px] text-[var(--muted)] font-mainpage">
-        <span>B.Eng., Sun Yat-sen University</span>
-        <span class="text-[var(--gold)]/45">·</span>
-        <span>M.Eng., Nanjing University</span>
-        <span class="text-[var(--gold)]/45">·</span>
-        <span>Currently at Meituan</span>
-        <span class="text-[var(--gold)]/45">·</span>
-        <span class="inline-flex items-center gap-1 text-[var(--ruby)]">
-          <svg viewBox="0 0 24 24" class="w-2.5 h-2.5 fill-current" aria-hidden="true">
+        <span class="hidden sm:inline-block h-3 w-px bg-[var(--rule-strong)]" aria-hidden="true" />
+
+        <span class="inline-flex items-center gap-2" title="Currently at Meituan">
+          <svg viewBox="0 0 20 20" class="w-[14.5px] h-[14.5px] text-[var(--teal)] shrink-0" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="6.25" width="14" height="10" rx="1.5" />
+            <path d="M7.5 6.25V4.8a1.3 1.3 0 0 1 1.3-1.3h2.4a1.3 1.3 0 0 1 1.3 1.3v1.45" />
+            <path d="M3 10.5h14" />
+          </svg>
+          <span>Meituan</span>
+        </span>
+
+        <span class="hidden sm:inline-block h-3 w-px bg-[var(--rule-strong)]" aria-hidden="true" />
+
+        <span class="inline-flex items-center gap-1.5 text-[var(--ruby)]">
+          <svg viewBox="0 0 24 24" class="w-3 h-3 fill-current shrink-0" aria-hidden="true">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
           </svg>
           <span class="font-heading italic tracking-[0.02em]">In love</span>
@@ -156,13 +162,18 @@ const copy = {
             >
               doi:10.1145/3763081 ↗
             </a>
+            <span class="h-3 w-px bg-[var(--rule-strong)]" aria-hidden="true" />
             <button
               type="button"
               data-copy-bibtex
               data-bibtex={bibtexOOPSLA}
-              class="border border-[var(--rule-strong)] px-2.5 py-0.5 text-[11.5px] text-[var(--gold)] hover:border-[var(--ruby)] hover:text-[var(--ruby)] transition-colors duration-150 cursor-pointer bg-transparent"
+              class="inline-flex items-center gap-1.5 text-[12.5px] font-heading text-[var(--gold)] hover:text-[var(--ruby)] transition-colors duration-150 cursor-pointer bg-transparent border-0 p-0"
             >
-              Copy BibTeX
+              <svg viewBox="0 0 20 20" class="w-[13.5px] h-[13.5px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="7" y="7" width="9" height="10" rx="1.2" />
+                <path d="M13 7V4.5A1.2 1.2 0 0 0 11.8 3.3H5.2A1.2 1.2 0 0 0 4 4.5v7.8A1.2 1.2 0 0 0 5.2 13.5H7" />
+              </svg>
+              <span data-bibtex-label>BibTeX</span>
             </button>
           </div>
         </article>
@@ -180,11 +191,38 @@ const copy = {
             <h3 class="font-heading text-[12px] font-semibold tracking-[0.12em] uppercase text-[var(--ruby)] mb-2.5">
               Research
             </h3>
-            <ul class="space-y-2">
+            <ul class="space-y-2.5">
               {researchItems.map((item) => (
-                <li class="flex items-baseline gap-2.5 text-[15px] leading-snug font-mainpage text-[var(--ink)]">
-                  <span class="text-[7px] text-[var(--gold)] shrink-0" aria-hidden="true">◆</span>
-                  <span>{item}</span>
+                <li class="flex items-center gap-2.5 text-[15px] leading-snug font-mainpage text-[var(--ink)]">
+                  <span class="inline-flex items-center justify-center w-4 h-4 text-[var(--gold)] shrink-0" aria-hidden="true">
+                    {item.icon === 'lambda' && (
+                      <svg viewBox="0 0 20 20" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 4.5h2.2l5.8 11h2" />
+                        <path d="M9.6 10.2L5.5 15.5" />
+                      </svg>
+                    )}
+                    {item.icon === 'ast' && (
+                      <svg viewBox="0 0 20 20" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="10" cy="4.5" r="2" />
+                        <circle cx="5" cy="15" r="2" />
+                        <circle cx="15" cy="15" r="2" />
+                        <path d="M8.8 6.2L6.2 13.2M11.2 6.2L13.8 13.2" />
+                      </svg>
+                    )}
+                    {item.icon === 'analysis' && (
+                      <svg viewBox="0 0 20 20" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="8.75" cy="8.75" r="5" />
+                        <path d="M12.5 12.5L16.5 16.5" />
+                        <path d="M6.75 8.75h4M8.75 6.75v4" />
+                      </svg>
+                    )}
+                    {item.icon === 'logic' && (
+                      <svg viewBox="0 0 20 20" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 4v12M5 10h10.5" />
+                      </svg>
+                    )}
+                  </span>
+                  <span>{item.label}</span>
                 </li>
               ))}
             </ul>
@@ -194,11 +232,42 @@ const copy = {
             <h3 class="font-heading text-[12px] font-semibold tracking-[0.12em] uppercase text-[var(--ruby)] mb-2.5">
               Engineering
             </h3>
-            <ul class="space-y-2">
+            <ul class="space-y-2.5">
               {engineeringItems.map((item) => (
-                <li class="flex items-baseline gap-2.5 text-[15px] leading-snug font-mainpage text-[var(--ink)]">
-                  <span class="text-[7px] text-[var(--teal)] shrink-0" aria-hidden="true">◆</span>
-                  <span>{item}</span>
+                <li class="flex items-center gap-2.5 text-[15px] leading-snug font-mainpage text-[var(--ink)]">
+                  <span class="inline-flex items-center justify-center w-4 h-4 text-[var(--teal)] shrink-0" aria-hidden="true">
+                    {item.icon === 'webapp' && (
+                      <svg viewBox="0 0 20 20" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2.75" y="3.75" width="14.5" height="12.5" rx="1.5" />
+                        <path d="M2.75 7.5h14.5" />
+                        <circle cx="5.2" cy="5.6" r="0.6" fill="currentColor" stroke="none" />
+                        <circle cx="7.4" cy="5.6" r="0.6" fill="currentColor" stroke="none" />
+                      </svg>
+                    )}
+                    {item.icon === 'compiler' && (
+                      <svg viewBox="0 0 20 20" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3.5 6.5L10 3l6.5 3.5L10 10 3.5 6.5z" />
+                        <path d="M3.5 10.2L10 13.7l6.5-3.5" />
+                        <path d="M3.5 13.8L10 17.3l6.5-3.5" />
+                      </svg>
+                    )}
+                    {item.icon === 'homelab' && (
+                      <svg viewBox="0 0 20 20" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3.5" width="14" height="5" rx="1" />
+                        <rect x="3" y="11.5" width="14" height="5" rx="1" />
+                        <circle cx="6" cy="6" r="0.7" fill="currentColor" stroke="none" />
+                        <circle cx="6" cy="14" r="0.7" fill="currentColor" stroke="none" />
+                        <path d="M9.5 6h4.5M9.5 14h4.5" />
+                      </svg>
+                    )}
+                    {item.icon === 'editor' && (
+                      <svg viewBox="0 0 20 20" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4.5 6.5L8.5 10l-4 3.5" />
+                        <path d="M10.5 14h5" />
+                      </svg>
+                    )}
+                  </span>
+                  <span>{item.label}</span>
                 </li>
               ))}
             </ul>
@@ -241,50 +310,39 @@ const copy = {
         </ul>
       </div>
 
-      <aside class="lg:border-l lg:border-[var(--rule)] lg:pl-10 flex flex-col justify-between gap-6">
-        <div>
-          <div class="flex items-baseline justify-between mb-4">
-            <h2 class="font-heading text-[13.5px] font-semibold tracking-[0.12em] uppercase text-[var(--teal)]">
-              {copy.penseeCap}
-            </h2>
-            <a
-              href={`/${locale}/favorites/mottos`}
-              class="font-heading text-[13.5px] text-[var(--gold)] hover:text-[var(--ruby)] transition-colors duration-150"
-            >
-              {copy.gardenLink}
-            </a>
-          </div>
-
-          <div
-            data-pensee-box
-            role="button"
-            tabindex="0"
-            class="p-5 border border-[var(--rule)] border-t-2 border-t-[var(--gold)] bg-[var(--sheet-sub)] hover:border-[var(--rule-strong)] transition-colors duration-150 cursor-pointer"
+      <aside class="lg:border-l lg:border-[var(--rule)] lg:pl-10">
+        <div class="flex items-baseline justify-between mb-4">
+          <h2 class="font-heading text-[13.5px] font-semibold tracking-[0.12em] uppercase text-[var(--teal)]">
+            {copy.penseeCap}
+          </h2>
+          <a
+            href={`/${locale}/favorites/mottos`}
+            class="font-heading text-[13.5px] text-[var(--gold)] hover:text-[var(--ruby)] transition-colors duration-150"
           >
-            <div class="flex items-center justify-between font-heading text-[12.5px] tracking-[0.04em] text-[var(--muted)] mb-2.5">
-              <span class="text-[var(--ruby)]">✦</span>
-              <span data-pensee-idx class="tabular-nums">1 / 4 ↻</span>
-            </div>
-            <p
-              data-pensee-text
-              class="font-mainpage italic text-[16.5px] leading-[1.72] text-[var(--heading)] mb-3 transition-opacity duration-150"
-            >
-              “Young man, in mathematics you don’t understand things. You just get used to them.”
-            </p>
+            {copy.gardenLink}
+          </a>
+        </div>
+
+        <div
+          data-pensee-box
+          role="button"
+          tabindex="0"
+          class="p-5 border border-[var(--rule)] border-t-2 border-t-[var(--gold)] bg-[var(--sheet-sub)] hover:border-[var(--rule-strong)] transition-colors duration-150 cursor-pointer"
+        >
+          <p
+            data-pensee-text
+            class="font-mainpage italic text-[16.5px] leading-[1.72] text-[var(--heading)] mb-3.5 transition-opacity duration-150"
+          >
+            “Young man, in mathematics you don’t understand things. You just get used to them.”
+          </p>
+          <div class="flex items-baseline justify-between gap-3">
             <div data-pensee-author class="font-heading text-[13.5px] text-[var(--gold)]">
               — John von Neumann
             </div>
+            <span data-pensee-idx class="font-heading text-[12px] tracking-[0.04em] text-[var(--muted)] tabular-nums shrink-0">
+              1 / 4 ↻
+            </span>
           </div>
-        </div>
-
-        <div class="pt-3 flex items-center justify-between text-[13.5px] font-heading text-[var(--muted)]">
-          <span>Lean 4 Literate Proofs</span>
-          <a
-            href={`/${locale}/proofs/lean-demo`}
-            class="text-[var(--teal)] hover:text-[var(--ruby)] transition-colors duration-150"
-          >
-            Interactive Demo →
-          </a>
         </div>
       </aside>
     </section>
@@ -312,16 +370,17 @@ const copy = {
     document.querySelectorAll<HTMLButtonElement>('[data-copy-bibtex]').forEach((btn) => {
       if (btn.dataset.bound) return;
       btn.dataset.bound = 'true';
+      const labelEl = btn.querySelector<HTMLElement>('[data-bibtex-label]') ?? btn;
       btn.addEventListener('click', async () => {
         const text = btn.dataset.bibtex ?? '';
         try {
           await navigator.clipboard.writeText(text);
-          btn.textContent = 'Copied ✓';
+          labelEl.textContent = 'Copied ✓';
           setTimeout(() => {
-            btn.textContent = 'Copy BibTeX';
+            labelEl.textContent = 'BibTeX';
           }, 1500);
         } catch {
-          btn.textContent = 'Failed';
+          labelEl.textContent = 'Failed';
         }
       });
     });

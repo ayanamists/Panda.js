@@ -35,6 +35,7 @@ const categories = Array.from(catCounts.entries())
   .map(([name]) => name);
 
 const allLabel = locale === 'zh-cn' ? '全部' : locale === 'ja' ? 'すべて' : 'All';
+const countUnit = locale === 'zh-cn' ? '篇' : locale === 'ja' ? '件' : 'posts';
 ---
 
 <BaseLayout locale={locale} title="Archive · Aya's Blog">
@@ -44,8 +45,13 @@ const allLabel = locale === 'zh-cn' ? '全部' : locale === 'ja' ? 'すべて' :
         <h1 class="font-heading text-2xl sm:text-[32px] font-semibold tracking-[0.01em] text-[var(--heading)]">
           Archive
         </h1>
-        <span class="font-heading text-[14px] text-[var(--muted)] tabular-nums" data-archive-count>
-          {posts.length} posts
+        <span
+          class="font-heading text-[14px] text-[var(--muted)] tabular-nums"
+          data-archive-count
+          data-unit={countUnit}
+          data-locale={locale}
+        >
+          {posts.length} {countUnit}
         </span>
       </div>
 
@@ -145,7 +151,9 @@ const allLabel = locale === 'zh-cn' ? '全部' : locale === 'ja' ? 'すべて' :
       });
 
       if (countEl) {
-        countEl.textContent = `${visibleCount} ${visibleCount === 1 ? 'post' : 'posts'}`;
+        const loc = countEl.dataset.locale;
+        const unit = loc === 'en' ? (visibleCount === 1 ? 'post' : 'posts') : (countEl.dataset.unit ?? '篇');
+        countEl.textContent = `${visibleCount} ${unit}`;
       }
     };
 

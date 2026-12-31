@@ -12,7 +12,7 @@ const messages = getMessages(locale);
 const cleanPath = normalizeRoutePath(currentPath);
 const isHome = cleanPath === `/${locale}`;
 const isBlog = cleanPath.startsWith(`/${locale}/posts`);
-const isGarden = cleanPath.includes('/favorites') || cleanPath.includes('/proofs');
+const isGarden = cleanPath.includes('/favorites');
 
 function navLinkClass(highlight: boolean) {
   const base =
@@ -26,19 +26,8 @@ function navLinkClass(highlight: boolean) {
 
 <nav class="relative z-40 pb-4 border-b border-[var(--rule)]">
   <div class="flex flex-wrap items-center justify-between gap-3">
-    {/* Left: Engraved λ monogram + navigation links with native View Transition active rule */}
-    <div class="flex items-center">
-      <a
-        href={`/${locale}`}
-        aria-label="Home"
-        class="group relative flex items-center justify-center w-8 h-8 border border-[var(--rule-strong)] hover:border-[var(--ruby)] transition-colors duration-150"
-      >
-        <span class="font-serif italic text-[17px] text-[var(--gold)] group-hover:text-[var(--ruby)] transition-colors duration-150 select-none">
-          λ
-        </span>
-      </a>
-
-      <div class="ml-5 relative flex items-center gap-4 sm:gap-5 leading-none">
+    {/* Left: Navigation links with native View Transition active rule */}
+    <div class="relative flex items-center gap-4 sm:gap-5 leading-none">
         <a href={`/${locale}`} class={navLinkClass(isHome)}>
           {messages.Navbar.main}
           {isHome && <span transition:name="nav-active-rule" class="nav-active-rule" aria-hidden="true" />}
@@ -74,13 +63,6 @@ function navLinkClass(highlight: boolean) {
             >
               {messages.Favorites.mottos}
             </a>
-            <a
-              role="menuitem"
-              href={`/${locale}/proofs/lean-demo`}
-              class="block px-4 py-1.5 text-center font-heading text-[14.5px] text-[var(--muted)] hover:bg-[var(--gold)]/10 hover:text-[var(--heading)] transition-colors"
-            >
-              Lean 4
-            </a>
           </div>
         </div>
 
@@ -96,26 +78,22 @@ function navLinkClass(highlight: boolean) {
           <span class="text-[10px] ml-0.5 text-[var(--gold)]/60 group-hover:text-[var(--ruby)] transition-colors duration-150">↗</span>
         </a>
       </div>
-    </div>
 
-    {/* Right: Language & Theme utilities */}
-    <div class="flex items-center gap-2">
+    {/* Right: Matched fine-line Language & Theme controls */}
+    <div class="flex items-center gap-1.5">
       <div class="relative inline-flex items-center" data-nav-menu data-align="right">
         <button
           type="button"
-          class="inline-flex items-center appearance-none border border-transparent hover:border-[var(--rule-strong)] bg-transparent p-1.5 cursor-pointer text-[var(--muted)] hover:text-[var(--gold)] transition-colors duration-150"
+          class="inline-flex items-center justify-center w-8 h-8 appearance-none border border-transparent hover:border-[var(--rule-strong)] bg-transparent cursor-pointer text-[var(--muted)] hover:text-[var(--heading)] transition-colors duration-150"
           aria-label="Select Language"
           aria-haspopup="menu"
           aria-expanded="false"
           data-nav-trigger
         >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="48" y1="112" x2="336" y2="112" />
-            <line x1="192" y1="64" x2="192" y2="112" />
-            <polyline points="272 448 368 224 464 448" />
-            <line x1="301.5" y1="384" x2="434.5" y2="384" />
-            <path d="M281.3 112S257 206 199 277 80 384 80 384" />
-            <path d="M256 336s-35-27-72-75-56-85-56-85" />
+          <svg viewBox="0 0 20 20" class="w-[16px] h-[16px]" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 5.5h8.5M7.25 3.5v2M9.5 5.5c-.6 3-2.6 5.6-5.5 7.2" />
+            <path d="M5.2 8.2c1.2 1.6 2.8 3 4.6 4" />
+            <path d="M11 16.5l3-7.5 3 7.5M12.1 14h3.8" />
           </svg>
         </button>
         <div hidden data-nav-menu-items>
@@ -133,21 +111,26 @@ function navLinkClass(highlight: boolean) {
         </div>
       </div>
 
+      <span class="h-3.5 w-px bg-[var(--rule-strong)]" aria-hidden="true" />
+
       <button
         type="button"
         aria-label="Theme Switch"
         data-theme-toggle
-        class="inline-flex items-center justify-center p-1.5 border border-[var(--rule-strong)] text-[var(--gold)] hover:border-[var(--ruby)] hover:text-[var(--ruby)] hover:bg-[var(--gold)]/8 transition-colors duration-150 cursor-pointer"
+        class="inline-flex items-center justify-center w-8 h-8 border border-transparent hover:border-[var(--rule-strong)] text-[var(--gold)] hover:text-[var(--ruby)] transition-colors duration-150 cursor-pointer bg-transparent"
       >
-        <span class="block w-[14px] h-[14px] dark:hidden">
-          <svg aria-hidden="true" viewBox="0 0 24 24" class="w-full h-full" fill="currentColor">
-            <path d="M21.53 15.93c-.16-.27-.61-.69-1.73-.49a8.46 8.46 0 01-1.88.13 8.409 8.409 0 01-5.91-2.82 8.068 8.068 0 01-1.44-8.66c.44-1.01.13-1.54-.09-1.76s-.77-.55-1.83-.11a10.318 10.318 0 00-6.32 10.21 10.475 10.475 0 007.04 8.99 10 10 0 002.89.55c.16.01.32.02.48.02a10.5 10.5 0 008.47-4.27c.67-.93.49-1.519.32-1.79z" />
+        <span class="block w-[16px] h-[16px] dark:hidden">
+          {/* Fine-line engraved crescent moon + star */}
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.5 6.5 0 1 0 8.4 8.4z" />
+            <path d="M14.5 3.5v2.2M13.4 4.6h2.2" stroke-width="1.2" />
           </svg>
         </span>
-        <span class="hidden w-[14px] h-[14px] dark:block">
-          <svg aria-hidden="true" viewBox="0 0 24 24" class="w-full h-full" fill="currentColor">
-            <path d="M19 12a7 7 0 11-7-7 7 7 0 017 7z" />
-            <path d="M12 22.96a.969.969 0 01-1-.96v-.08a1 1 0 012 0 1.038 1.038 0 01-1 1.04zm7.14-2.82a1.024 1.024 0 01-.71-.29l-.13-.13a1 1 0 011.41-1.41l.13.13a1 1 0 010 1.41.984.984 0 01-.7.29zm-14.28 0a1.024 1.024 0 01-.71-.29 1 1 0 010-1.41l.13-.13a1 1 0 011.41 1.41l-.13.13a.984.984 0 01-.7.29zM22 13h-.08a1 1 0 010-2 1.038 1.038 0 011.04 1 .969.969 0 01-.96 1zM2.08 13H2a1 1 0 010-2 1.038 1.038 0 011.04 1 .969.969 0 01-.96 1zm16.93-7.01a1.024 1.024 0 01-.71-.29 1 1 0 010-1.41l.13-.13a1 1 0 011.41 1.41l-.13.13a.984.984 0 01-.7.29zm-14.02 0a1.024 1.024 0 01-.71-.29l-.13-.14a1 1 0 011.41-1.41l.13.13a1 1 0 010 1.41.97.97 0 01-.7.3zM12 3.04a.969.969 0 01-1-.96V2a1 1 0 012 0 1.038 1.038 0 01-1 1.04z" />
+        <span class="hidden w-[16px] h-[16px] dark:block">
+          {/* Fine-line engraved sunburst */}
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="10" r="3.5" />
+            <path d="M10 2.75v1.75M10 15.5v1.75M2.75 10h1.75M15.5 10h1.75M4.88 4.88l1.24 1.24M13.88 13.88l1.24 1.24M15.12 4.88l-1.24 1.24M6.12 13.88l-1.24 1.24" />
           </svg>
         </span>
       </button>

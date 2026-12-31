@@ -28,7 +28,12 @@ export default defineConfig({
   build: {
     format: 'file',
   },
-  integrations: [react(), sitemap()],
+  integrations: [
+    react(),
+    sitemap({
+      filter: (page) => !page.includes('/proofs/lean-demo'),
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

@@ -151,6 +151,12 @@ body::before {
   max-width: 1240px;
 }
 
+@media (min-width: 769px) {
+  .folio-sheet.folio-wide {
+    padding-inline: 2.25rem;
+  }
+}
+
 @media (max-width: 768px) {
   .folio-sheet {
     padding: 1.15rem 1.15rem 2.75rem;
@@ -436,12 +442,12 @@ html[lang="zh-cn"] .prose p {
   }
 }
 
-/* Airy editorial blockquote */
+/* Airy editorial blockquote (disable Tailwind's injected curly quotes & justify rivers) */
 .prose blockquote {
   font-family: var(--font-wenkai);
-  font-size: 16.5px;
-  line-height: 1.85;
-  font-style: normal;
+  font-size: 16px;
+  line-height: 1.82;
+  font-style: italic;
   font-weight: 400;
   margin-block: 1.5em;
   padding: 0.35rem 0 0.35rem 1.25rem;
@@ -452,8 +458,14 @@ html[lang="zh-cn"] .prose p {
 
 .prose blockquote p {
   font-family: var(--font-wenkai);
-  font-size: 16.5px;
+  font-size: 16px;
+  text-align: left;
   margin-bottom: 0.7em;
+}
+
+.prose blockquote p:first-of-type::before,
+.prose blockquote p:last-of-type::after {
+  content: none;
 }
 
 .prose blockquote p:last-child {
@@ -617,8 +629,8 @@ html[lang="zh-cn"] .prose p {
 @media (min-width: 1200px) {
   .article-spread {
     display: grid;
-    grid-template-columns: 180px minmax(0, 630px) 225px;
-    gap: 2.5rem;
+    grid-template-columns: 172px minmax(0, 710px) 218px;
+    gap: 2rem;
     align-items: start;
     justify-content: center;
   }

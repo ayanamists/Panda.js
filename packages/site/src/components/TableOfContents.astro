@@ -3,9 +3,11 @@ import type { MarkdownHeading } from 'astro';
 
 interface Props {
   headings: MarkdownHeading[];
+  locale?: string;
 }
 
-const { headings } = Astro.props;
+const { headings, locale = 'zh-cn' } = Astro.props;
+const tocTitle = locale === 'zh-cn' ? '目录' : locale === 'ja' ? '目次' : 'Contents';
 const items = headings.filter((h) => h.depth >= 2 && h.depth <= 4 && h.slug !== 'footnote-label');
 
 function cleanHeadingText(raw: string): string {
@@ -47,7 +49,7 @@ const tree = buildTree(items);
 
 {tree.length > 0 && (
   <aside class="article-toc-col" aria-label="Table of contents">
-    <div class="toc-heading-label">Contents</div>
+    <div class="toc-heading-label">{tocTitle}</div>
     <nav class="toc" data-toc-nav>
       <div class="toc-slider" data-toc-slider aria-hidden="true" />
       <ul>

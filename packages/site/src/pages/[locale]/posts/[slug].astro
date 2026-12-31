@@ -31,7 +31,7 @@ const { Content, headings } = await render(post.entry);
   <div class="pt-10 pb-6 sm:pt-12">
     {/* 3-Column Bohemian Reading Spread: Left TOC | Center Prose | Right Marginalia Sidenotes */}
     <div class="article-spread">
-      <TableOfContents headings={headings} />
+      <TableOfContents headings={headings} locale={locale} />
 
       <div class="min-w-0">
         <header class="text-center mb-8">

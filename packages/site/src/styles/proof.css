@@ -145,7 +145,7 @@
 .pf-line {
   display: flex;
   align-items: baseline;
-  padding: 0 0.9rem 0 0.4rem;
+  padding: 0 0.75rem 0 0.35rem;
   border-left: 3px solid transparent;
   transition: background-color 0.16s ease, border-color 0.16s ease;
 }
@@ -159,8 +159,8 @@
 
 .pf-line-no {
   flex: none;
-  width: 2rem;
-  margin-right: 0.9rem;
+  width: 1.5rem;
+  margin-right: 0.75rem;
   text-align: right;
   font-style: italic;
   font-size: 0.78rem;
