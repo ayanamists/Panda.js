@@ -6,7 +6,7 @@ import PostDate from '../../../components/PostDate.astro';
 import TableOfContents from '../../../components/TableOfContents.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import type { Locale } from '../../../lib/i18n';
-import { getAllParsedPosts, type ParsedPost } from '../../../lib/posts';
+import { formatEditorialTitle, getAdjacentPosts, getAllParsedPosts, getCategoryTone, type ParsedPost } from '../../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getAllParsedPosts();
@@ -25,10 +25,24 @@ interface Props {
 const { post } = Astro.props;
 const locale = post.locale as Locale;
 const { Content, headings } = await render(post.entry);
+const { newer, older } = await getAdjacentPosts(locale, post.slug);
+const displayTitle = formatEditorialTitle(post.entry.data.title);
+
+const navCopy = {
+  'zh-cn': { newer: '← 较新一篇', older: '较早一篇 →', archive: '返回文集' },
+  en: { newer: '← Newer', older: 'Older →', archive: 'Archive' },
+  ja: { newer: '← 新しい記事', older: '前の記事 →', archive: '記事一覧' },
+}[locale];
 ---
 
-<BaseLayout locale={locale} title={post.entry.data.title} wide showProgress>
-  <div class="pt-10 pb-6 sm:pt-12">
+<BaseLayout
+  locale={locale}
+  title={post.entry.data.title}
+  readingTitle={displayTitle}
+  wide
+  showProgress
+>
+  <div class="pt-10 pb-2 sm:pt-12">
     {/* 3-Column Bohemian Reading Spread: Left TOC | Center Prose | Right Marginalia Sidenotes */}
     <div class="article-spread">
       <TableOfContents headings={headings} locale={locale} />
@@ -36,21 +50,25 @@ const { Content, headings } = await render(post.entry);
       <div class="min-w-0">
         <header class="text-center mb-8">
           {post.entry.data.categories.length > 0 && (
-            <div class="font-heading text-[13.5px] tracking-[0.08em] text-[var(--teal)] mb-2.5">
-              {post.entry.data.categories.join(' · ')}
+            <div class="mb-3 flex flex-wrap items-center justify-center gap-2">
+              {post.entry.data.categories.map((cat) => (
+                <span class="folio-tag folio-tag-lg" data-tone={getCategoryTone(cat)}>
+                  {cat}
+                </span>
+              ))}
             </div>
           )}
           <h1
-            class="text-2xl sm:text-[31px] font-heading font-semibold tracking-[0.01em] text-[var(--heading)] leading-[1.34] [text-wrap:balance]"
+            class="text-2xl sm:text-[32px] font-heading font-semibold tracking-[0.01em] text-[var(--heading)] leading-[1.34] [text-wrap:balance]"
           >
-            {post.entry.data.title}
+            {displayTitle}
           </h1>
-          <div class="mt-3 flex items-center justify-center gap-3">
+          <div class="mt-3.5 flex items-center justify-center gap-3">
             <PostDate date={post.entry.data.date} />
             {post.entry.data.author && (
               <>
-                <span class="text-[var(--gold)]/50">·</span>
-                <span class="font-heading text-[13.5px] text-[var(--muted)]">{post.entry.data.author}</span>
+                <span class="text-[8px] text-[var(--gold)]/65" aria-hidden="true">◆</span>
+                <span class="font-heading italic text-[13.5px] text-[var(--muted)]">{post.entry.data.author}</span>
               </>
             )}
           </div>
@@ -62,6 +80,54 @@ const { Content, headings } = await render(post.entry);
         </article>
 
         <BohemianFrieze variant="colophon" />
+
+        {/* Folio Adjacent Essay Pagination */}
+        <nav
+          aria-label="Essay navigation"
+          class="mt-8 pt-6 border-t border-[var(--rule)] grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-4"
+        >
+          <div class="text-left">
+            {newer && (
+              <a
+                href={`/${locale}/posts/${newer.slug}`}
+                class="group inline-flex flex-col gap-0.5"
+              >
+                <span class="font-heading text-[11.5px] tracking-[0.1em] uppercase text-[var(--gold)]">
+                  {navCopy.newer}
+                </span>
+                <span class="font-heading text-[14.5px] text-[var(--ink)] group-hover:text-[var(--ruby)] transition-colors line-clamp-1">
+                  {formatEditorialTitle(newer.entry.data.title)}
+                </span>
+              </a>
+            )}
+          </div>
+
+          <div class="text-center">
+            <a
+              href={`/${locale}/posts`}
+              data-tone="gold"
+              class="folio-btn text-[12.5px]"
+            >
+              {navCopy.archive}
+            </a>
+          </div>
+
+          <div class="text-left sm:text-right">
+            {older && (
+              <a
+                href={`/${locale}/posts/${older.slug}`}
+                class="group inline-flex flex-col sm:items-end gap-0.5"
+              >
+                <span class="font-heading text-[11.5px] tracking-[0.1em] uppercase text-[var(--gold)]">
+                  {navCopy.older}
+                </span>
+                <span class="font-heading text-[14.5px] text-[var(--ink)] group-hover:text-[var(--ruby)] transition-colors line-clamp-1">
+                  {formatEditorialTitle(older.entry.data.title)}
+                </span>
+              </a>
+            )}
+          </div>
+        </nav>
       </div>
 
       <aside

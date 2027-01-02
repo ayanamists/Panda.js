@@ -1,0 +1,66 @@
+---
+import { generateOrnamentDivider } from '../lib/geometry/bohemian-math';
+
+interface Props {
+  compact?: boolean;
+  class?: string;
+}
+
+const { compact = false, class: className = '' } = Astro.props;
+const g = generateOrnamentDivider();
+---
+
+<div class={`bohemian-divider ${compact ? 'bohemian-divider-compact' : ''} ${className}`} aria-hidden="true">
+  <svg
+    viewBox="0 0 360 32"
+    class="w-full h-auto max-w-[350px]"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <defs>
+      <linearGradient id="div-gold-fade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="var(--gold)" stop-opacity="0" />
+        <stop offset="20%" stop-color="var(--gold)" stop-opacity="0.78" />
+        <stop offset="50%" stop-color="var(--gold)" stop-opacity="1" />
+        <stop offset="80%" stop-color="var(--gold)" stop-opacity="0.78" />
+        <stop offset="100%" stop-color="var(--gold)" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="div-teal-fade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="var(--teal)" stop-opacity="0" />
+        <stop offset="22%" stop-color="var(--teal)" stop-opacity="0.65" />
+        <stop offset="50%" stop-color="var(--teal)" stop-opacity="0.88" />
+        <stop offset="78%" stop-color="var(--teal)" stop-opacity="0.65" />
+        <stop offset="100%" stop-color="var(--teal)" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+
+    {/* Central golden axis */}
+    <path d="M12 16 H152 M208 16 H348" stroke="url(#div-gold-fade)" stroke-width="0.65" opacity="0.65" />
+
+    {/* Gaussian-damped braided guilloché wavelets */}
+    <path d={g.braidUpper} stroke="url(#div-gold-fade)" stroke-width="0.95" stroke-linecap="round" />
+    <path d={g.braidLower} stroke="url(#div-teal-fade)" stroke-width="0.8" stroke-linecap="round" />
+
+    {/* Wave crossing jewel dots */}
+    {[...g.leftNodes, ...g.rightNodes].map((pt, idx) => (
+      <circle
+        cx={pt.x}
+        cy={pt.y}
+        r={idx % 2 === 0 ? '1.6' : '1.25'}
+        fill={idx % 2 === 0 ? 'var(--ruby)' : 'var(--gold)'}
+        opacity="0.8"
+      />
+    ))}
+
+    {/* Central Lemniscate of Bernoulli + 8-petal Rhodonea star */}
+    <path d={g.lemniscate} stroke="var(--gold)" stroke-width="1" fill="var(--gold)" fill-opacity="0.08" />
+    <path
+      d={g.centerRose}
+      fill="var(--ruby)"
+      fill-opacity="0.22"
+      stroke="var(--ruby)"
+      stroke-width="0.85"
+    />
+    <circle cx="180" cy="16" r="1.7" fill="var(--sheet-bg)" stroke="var(--gold)" stroke-width="0.8" />
+  </svg>
+</div>

@@ -30,17 +30,32 @@
 
 .code-frame {
   position: relative;
-  margin: 1.25rem 0;
+  margin: 1.5rem 0;
   border: 1px solid var(--rule-strong);
   border-top: 2px solid var(--gold);
   background-color: var(--shiki-background);
   overflow: hidden;
 }
 
+/* Engraved Folio Header Strip rendering `data-language` cleanly */
+.code-frame[data-language]::before {
+  content: attr(data-language);
+  display: block;
+  padding: 0.36rem 4.5rem 0.34rem 0.9rem;
+  border-bottom: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--gold) 7%, var(--sheet-bg));
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
 .prose .code-frame pre.astro-code,
 .code-frame pre.astro-code {
   margin: 0;
-  padding: 0.78rem 1rem 0.78rem 0.65rem;
+  padding: 0.85rem 1rem 0.85rem 0.65rem;
   overflow-x: auto;
   font-family: var(--font-mono);
   font-size: 0.835rem;
@@ -68,21 +83,73 @@
 }
 
 .code-copy-btn {
+  --c: 4px;
+  --c-in: calc(var(--c) - 0.586px);
   position: absolute;
-  top: 0.5rem;
-  right: 0.6rem;
+  top: 0.26rem;
+  right: 0.55rem;
   z-index: 2;
-  padding: 0.18rem 0.55rem;
-  border: 1px solid var(--rule-strong);
-  background-color: var(--sheet-bg);
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.34rem 0.62rem 0.24rem;
+  border: 0;
+  background: transparent;
   color: var(--gold);
   font-family: var(--font-display);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  font-size: 0.7rem;
+  line-height: 1;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
+  opacity: 0.76;
+  transition: opacity 0.18s ease, color 0.18s ease;
+}
+
+.code-copy-btn::before,
+.code-copy-btn::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  transition: background 0.16s ease;
+}
+
+.code-copy-btn::before {
+  inset: 0;
+  z-index: -2;
+  background: var(--rule-strong);
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c)
+  );
+}
+
+.code-copy-btn::after {
+  inset: 1px;
+  z-index: -1;
+  background: var(--sheet-bg);
+  clip-path: polygon(
+    var(--c-in) 0,
+    calc(100% - var(--c-in)) 0,
+    100% var(--c-in),
+    100% calc(100% - var(--c-in)),
+    calc(100% - var(--c-in)) 100%,
+    var(--c-in) 100%,
+    0 calc(100% - var(--c-in)),
+    0 var(--c-in)
+  );
+}
+
+.code-frame:not([data-language]) .code-copy-btn {
+  top: 0.48rem;
   opacity: 0;
-  transition: opacity 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 }
 
 .code-frame:hover .code-copy-btn,
@@ -92,5 +159,12 @@
 
 .code-copy-btn:hover {
   color: var(--ruby);
-  border-color: var(--ruby);
+}
+
+.code-copy-btn:hover::before {
+  background: var(--ruby);
+}
+
+.code-copy-btn:hover::after {
+  background: color-mix(in srgb, var(--ruby) 6%, var(--sheet-bg));
 }

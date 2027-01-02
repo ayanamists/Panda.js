@@ -46,6 +46,62 @@ export async function getPostLocales(slug: string): Promise<Locale[]> {
     .map((p) => p.locale);
 }
 
+/** Return neighboring newer/older posts in the same locale for folio pagination. */
+export async function getAdjacentPosts(
+  locale: Locale,
+  slug: string,
+): Promise<{ newer: ParsedPost | null; older: ParsedPost | null }> {
+  const list = await getPublishedPostsByLocale(locale);
+  const idx = list.findIndex((p) => p.slug === slug);
+  if (idx === -1) return { newer: null, older: null };
+  return {
+    newer: idx > 0 ? list[idx - 1] : null,
+    older: idx < list.length - 1 ? list[idx + 1] : null,
+  };
+}
+
+/** Polish raw ASCII double-hyphens in essay titles into proper em-dashes. */
+export function formatEditorialTitle(title: string): string {
+  return title.replace(/\s--\s/g, ' — ');
+}
+
+export type JewelTone = 'teal' | 'gold' | 'ruby' | 'plum';
+
+const CATEGORY_TONES: Record<string, JewelTone> = {
+  学术: 'ruby',
+  Academics: 'ruby',
+  学術: 'ruby',
+  编程语言: 'ruby',
+  PL: 'ruby',
+  'Programming Languages': 'ruby',
+  プログラミング言語: 'ruby',
+  算法: 'gold',
+  Algorithms: 'gold',
+  アルゴリズム: 'gold',
+  编程实践: 'gold',
+  'Programming Practice': 'gold',
+  プログラミング実践: 'gold',
+  网络: 'teal',
+  Network: 'teal',
+  Systems: 'teal',
+  计算机历史: 'plum',
+  History: 'plum',
+  コンピューターの歴史: 'plum',
+};
+
+const TONE_CYCLE: readonly JewelTone[] = ['teal', 'gold', 'plum', 'ruby'];
+
+/** Deterministically map a category label to one of the four Bohemian jewel enamel tones. */
+export function getCategoryTone(category: string): JewelTone {
+  const mapped = CATEGORY_TONES[category];
+  if (mapped) return mapped;
+  let hash = 0;
+  for (let i = 0; i < category.length; i++) {
+    hash = (hash * 31 + category.charCodeAt(i)) >>> 0;
+  }
+  return TONE_CYCLE[hash % TONE_CYCLE.length];
+}
+
 /** Extract a clean plain-text excerpt from raw markdown body for previews. */
 export function extractExcerpt(body: string | undefined, maxLen = 115): string {
   if (!body) return '';

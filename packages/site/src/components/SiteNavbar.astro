@@ -14,9 +14,15 @@ const isHome = cleanPath === `/${locale}`;
 const isBlog = cleanPath.startsWith(`/${locale}/posts`);
 const isGarden = cleanPath.includes('/favorites');
 
+const themeTooltips = {
+  'zh-cn': { auto: '主题：自动（跟随系统）', light: '主题：浅色', dark: '主题：深色' },
+  en: { auto: 'Theme: Auto (System)', light: 'Theme: Light', dark: 'Theme: Dark' },
+  ja: { auto: 'テーマ：自動（システム連動）', light: 'テーマ：ライト', dark: 'テーマ：ダーク' },
+}[locale];
+
 function navLinkClass(highlight: boolean) {
   const base =
-    'relative font-heading text-[15.5px] tracking-[0.06em] transition-colors duration-150 py-1';
+    'relative inline-flex items-center h-8 font-heading text-[15.5px] tracking-[0.06em] transition-colors duration-150';
   const state = highlight
     ? 'text-[var(--heading)] font-medium'
     : 'text-[var(--muted)] hover:text-[var(--heading)]';
@@ -24,63 +30,62 @@ function navLinkClass(highlight: boolean) {
 }
 ---
 
-<nav class="relative z-40 pb-4 border-b border-[var(--rule)]">
+<nav class="relative z-40 pb-3.5 border-b border-[var(--rule)]">
   <div class="flex flex-wrap items-center justify-between gap-3">
-    {/* Left: Navigation links with native View Transition active rule */}
+    {/* Left: Navigation links aligned on exact 32px midline so active jewel rule sits flush on bottom border */}
     <div class="relative flex items-center gap-4 sm:gap-5 leading-none">
-        <a href={`/${locale}`} class={navLinkClass(isHome)}>
-          {messages.Navbar.main}
-          {isHome && <span transition:name="nav-active-rule" class="nav-active-rule" aria-hidden="true" />}
-        </a>
-        <span class="text-[8px] text-[var(--gold)]/45 select-none" aria-hidden="true">◆</span>
+      <a href={`/${locale}`} class={navLinkClass(isHome)}>
+        {messages.Navbar.main}
+        {isHome && <span transition:name="nav-active-rule" class="nav-active-rule" aria-hidden="true" />}
+      </a>
+      <span class="text-[7px] text-[var(--gold)]/55 select-none" aria-hidden="true">◆</span>
 
-        <a href={`/${locale}/posts`} class={navLinkClass(isBlog)}>
-          {messages.Navbar.blog}
-          {isBlog && <span transition:name="nav-active-rule" class="nav-active-rule" aria-hidden="true" />}
-        </a>
-        <span class="text-[8px] text-[var(--gold)]/45 select-none" aria-hidden="true">◆</span>
+      <a href={`/${locale}/posts`} class={navLinkClass(isBlog)}>
+        {messages.Navbar.blog}
+        {isBlog && <span transition:name="nav-active-rule" class="nav-active-rule" aria-hidden="true" />}
+      </a>
+      <span class="text-[7px] text-[var(--gold)]/55 select-none" aria-hidden="true">◆</span>
 
-        {/* Garden dropdown */}
-        <div class="relative inline-flex items-center" data-nav-menu data-align="center">
-          <button
-            type="button"
-            class="relative inline-flex items-center appearance-none border-0 bg-transparent p-0 m-0 font-inherit text-[length:inherit] leading-[inherit] tracking-[inherit] cursor-pointer"
-            aria-label={messages.Navbar.favorites}
-            aria-haspopup="menu"
-            aria-expanded="false"
-            data-nav-trigger
-          >
-            <span class={navLinkClass(isGarden)}>
-              {messages.Navbar.favorites}
-            </span>
-            {isGarden && <span transition:name="nav-active-rule" class="nav-active-rule" aria-hidden="true" />}
-          </button>
-          <div hidden data-nav-menu-items>
-            <a
-              role="menuitem"
-              href={`/${locale}/favorites/mottos`}
-              class="block px-4 py-1.5 text-center font-heading text-[14.5px] text-[var(--muted)] hover:bg-[var(--gold)]/10 hover:text-[var(--heading)] transition-colors"
-            >
-              {messages.Favorites.mottos}
-            </a>
-          </div>
-        </div>
-
-        <span class="text-[8px] text-[var(--gold)]/45 select-none hidden sm:inline" aria-hidden="true">◆</span>
-
-        <a
-          href="https://wiki.ayayaya.org"
-          target="_blank"
-          rel="noopener noreferrer"
-          class={`${navLinkClass(false)} group hidden sm:inline-flex items-center`}
+      {/* Garden dropdown */}
+      <div class="relative inline-flex items-center" data-nav-menu data-align="center">
+        <button
+          type="button"
+          class={`${navLinkClass(isGarden)} appearance-none border-0 bg-transparent p-0 m-0 cursor-pointer`}
+          aria-label={messages.Navbar.favorites}
+          aria-haspopup="menu"
+          aria-expanded="false"
+          data-nav-trigger
         >
-          Wiki
-          <span class="text-[10px] ml-0.5 text-[var(--gold)]/60 group-hover:text-[var(--ruby)] transition-colors duration-150">↗</span>
-        </a>
+          <span>{messages.Navbar.favorites}</span>
+          {isGarden && <span transition:name="nav-active-rule" class="nav-active-rule" aria-hidden="true" />}
+        </button>
+        <div hidden data-nav-menu-items>
+          <a
+            role="menuitem"
+            href={`/${locale}/favorites/mottos`}
+            class="block px-4 py-1.5 text-center font-heading text-[14px] text-[var(--muted)] hover:bg-[var(--gold)]/10 hover:text-[var(--heading)] transition-colors"
+          >
+            {messages.Favorites.mottos}
+          </a>
+        </div>
       </div>
 
-    {/* Right: Matched fine-line Language & Theme controls */}
+      <span class="text-[7px] text-[var(--gold)]/55 select-none hidden sm:inline" aria-hidden="true">◆</span>
+
+      <a
+        href="https://wiki.ayayaya.org"
+        target="_blank"
+        rel="noopener noreferrer"
+        class={`${navLinkClass(false)} group hidden sm:inline-flex`}
+      >
+        Wiki
+        <span class="text-[10px] ml-0.5 text-[var(--gold)]/65 group-hover:text-[var(--ruby)] transition-colors duration-150">↗</span>
+      </a>
+    </div>
+
+    {/* Right: fine-line Language & Theme controls */}
     <div class="flex items-center gap-1.5">
+
       <div class="relative inline-flex items-center" data-nav-menu data-align="right">
         <button
           type="button"
@@ -97,17 +102,26 @@ function navLinkClass(highlight: boolean) {
           </svg>
         </button>
         <div hidden data-nav-menu-items>
-          {LANG_OPTIONS.map((item) => (
-            <a
-              role="menuitem"
-              href={switchLocalePath(cleanPath, item.value)}
-              class="flex items-center gap-2 px-3.5 py-1.5 font-heading text-[14px] text-[var(--muted)] hover:bg-[var(--gold)]/10 hover:text-[var(--heading)] transition-colors"
-              aria-label={`Select Language ${item.name}`}
-            >
-              <span>{item.icon}</span>
-              <span>{item.name}</span>
-            </a>
-          ))}
+          {LANG_OPTIONS.map((item) => {
+            const active = item.value === locale;
+            return (
+              <a
+                role="menuitem"
+                href={switchLocalePath(cleanPath, item.value)}
+                class={`flex items-center gap-2.5 px-3.5 py-1.5 font-heading text-[13.5px] transition-colors ${
+                  active
+                    ? 'text-[var(--heading)] bg-[var(--gold)]/10 font-medium'
+                    : 'text-[var(--muted)] hover:bg-[var(--gold)]/10 hover:text-[var(--heading)]'
+                }`}
+                aria-label={`Select Language ${item.name}`}
+              >
+                <span class="inline-flex items-center justify-center w-5 h-4 border border-[var(--rule-strong)] text-[10px] leading-none pt-[0.5px] tracking-[0.04em] text-[var(--gold)] font-mono">
+                  {item.icon}
+                </span>
+                <span>{item.name}</span>
+              </a>
+            );
+          })}
         </div>
       </div>
 
@@ -116,21 +130,32 @@ function navLinkClass(highlight: boolean) {
       <button
         type="button"
         aria-label="Theme Switch"
+        title={themeTooltips.auto}
         data-theme-toggle
+        data-tip-auto={themeTooltips.auto}
+        data-tip-light={themeTooltips.light}
+        data-tip-dark={themeTooltips.dark}
         class="inline-flex items-center justify-center w-8 h-8 border border-transparent hover:border-[var(--rule-strong)] text-[var(--gold)] hover:text-[var(--ruby)] transition-colors duration-150 cursor-pointer bg-transparent"
       >
-        <span class="block w-[16px] h-[16px] dark:hidden">
-          {/* Fine-line engraved crescent moon + star */}
+        {/* Auto (System) — fine-line celestial contrast circle */}
+        <span class="theme-icon-auto w-[16px] h-[16px]">
           <svg aria-hidden="true" viewBox="0 0 20 20" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.5 6.5 0 1 0 8.4 8.4z" />
-            <path d="M14.5 3.5v2.2M13.4 4.6h2.2" stroke-width="1.2" />
+            <circle cx="10" cy="10" r="6.25" />
+            <path d="M10 3.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" stroke="none" />
           </svg>
         </span>
-        <span class="hidden w-[16px] h-[16px] dark:block">
-          {/* Fine-line engraved sunburst */}
+        {/* Light — fine-line sunburst */}
+        <span class="theme-icon-light w-[16px] h-[16px]">
           <svg aria-hidden="true" viewBox="0 0 20 20" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="10" cy="10" r="3.5" />
             <path d="M10 2.75v1.75M10 15.5v1.75M2.75 10h1.75M15.5 10h1.75M4.88 4.88l1.24 1.24M13.88 13.88l1.24 1.24M15.12 4.88l-1.24 1.24M6.12 13.88l-1.24 1.24" />
+          </svg>
+        </span>
+        {/* Dark — fine-line crescent moon + star */}
+        <span class="theme-icon-dark w-[16px] h-[16px]">
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.5 6.5 0 1 0 8.4 8.4z" />
+            <path d="M14.5 3.5v2.2M13.4 4.6h2.2" stroke-width="1.2" />
           </svg>
         </span>
       </button>
@@ -156,47 +181,76 @@ function navLinkClass(highlight: boolean) {
   function initNavbar() {
     closeMenu();
 
-    // Refined circular View Transition reveal from the theme switch button
     const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-    if (themeBtn && !themeBtn.dataset.bound) {
-      themeBtn.dataset.bound = 'true';
-      themeBtn.addEventListener('click', () => {
-        const applyToggle = () => {
-          const isDark = document.documentElement.classList.toggle('dark');
-          try {
-            localStorage.setItem('theme', isDark ? 'dark' : 'light');
-          } catch {}
-        };
+    if (themeBtn) {
+      type ThemeMode = 'auto' | 'light' | 'dark';
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
 
-        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!document.startViewTransition || prefersReduced) {
-          applyToggle();
-          return;
-        }
+      const getMode = (): ThemeMode => {
+        const m = document.documentElement.dataset.themeMode;
+        if (m === 'light' || m === 'dark' || m === 'auto') return m;
+        return 'auto';
+      };
 
-        // Anchor the circle origin cleanly at the exact center of the theme button
-        const rect = themeBtn.getBoundingClientRect();
-        const x = rect.left + rect.width / 2;
-        const y = rect.top + rect.height / 2;
-        const endRadius = Math.hypot(
-          Math.max(x, window.innerWidth - x),
-          Math.max(y, window.innerHeight - y),
-        );
+      const syncTooltip = (mode: ThemeMode) => {
+        const tip =
+          mode === 'light' ? themeBtn.dataset.tipLight
+          : mode === 'dark' ? themeBtn.dataset.tipDark
+          : themeBtn.dataset.tipAuto;
+        if (tip) themeBtn.title = tip;
+      };
 
-        const root = document.documentElement;
-        root.style.setProperty('--theme-x', `${x.toFixed(1)}px`);
-        root.style.setProperty('--theme-y', `${y.toFixed(1)}px`);
-        root.style.setProperty('--theme-r', `${Math.ceil(endRadius)}px`);
-        root.classList.add('theme-revealing');
+      syncTooltip(getMode());
 
-        const transition = document.startViewTransition(applyToggle);
-        transition.finished.finally(() => {
-          root.classList.remove('theme-revealing');
+      if (!themeBtn.dataset.bound) {
+        themeBtn.dataset.bound = 'true';
+        themeBtn.addEventListener('click', () => {
+          const cur = getMode();
+          const osDark = mq.matches;
+          const opp: ThemeMode = osDark ? 'light' : 'dark';
+          const same: ThemeMode = osDark ? 'dark' : 'light';
+          const next: ThemeMode = cur === 'auto' ? opp : cur === opp ? same : 'auto';
+          const prevIsDark = document.documentElement.classList.contains('dark');
+          const nextIsDark = next === 'dark' || (next === 'auto' && osDark);
+
+          const applyMode = () => {
+            document.documentElement.dataset.themeMode = next;
+            document.documentElement.classList.toggle('dark', nextIsDark);
+            syncTooltip(next);
+            try {
+              if (next === 'auto') localStorage.removeItem('theme');
+              else localStorage.setItem('theme', next);
+            } catch {}
+          };
+
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!document.startViewTransition || prefersReduced || prevIsDark === nextIsDark) {
+            applyMode();
+            return;
+          }
+
+          const rect = themeBtn.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y),
+          );
+
+          const root = document.documentElement;
+          root.style.setProperty('--theme-x', `${x.toFixed(1)}px`);
+          root.style.setProperty('--theme-y', `${y.toFixed(1)}px`);
+          root.style.setProperty('--theme-r', `${Math.ceil(endRadius)}px`);
+          root.classList.add('theme-revealing');
+
+          const transition = document.startViewTransition(applyMode);
+          transition.finished.finally(() => {
+            root.classList.remove('theme-revealing');
+          });
         });
-      });
+      }
     }
 
-    // Accessible dropdown menus (Garden & Language Switcher)
     document.querySelectorAll<HTMLElement>('[data-nav-menu]').forEach((container) => {
       const trigger = container.querySelector<HTMLButtonElement>('[data-nav-trigger]');
       const tpl = container.querySelector<HTMLElement>('[data-nav-menu-items]');
@@ -227,7 +281,7 @@ function navLinkClass(highlight: boolean) {
         const menu = document.createElement('div');
         menu.setAttribute('role', 'menu');
         menu.className =
-          'fixed z-50 min-w-max whitespace-nowrap border border-[var(--rule-strong)] bg-[var(--sheet-bg)] py-1 shadow-lg';
+          'fixed z-50 min-w-max whitespace-nowrap border border-[var(--rule-strong)] border-t-2 border-t-[var(--gold)] bg-[var(--sheet-bg)] py-1.5 shadow-[0_12px_32px_rgba(27,17,24,0.18)]';
         Array.from(tpl.children).forEach((child) => {
           menu.appendChild(child.cloneNode(true));
         });

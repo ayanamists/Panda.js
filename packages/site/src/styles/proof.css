@@ -64,16 +64,59 @@
 }
 
 .pf-badge {
+  --c: 4.5px;
+  --c-in: calc(var(--c) - 0.586px);
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  padding: 0.12rem 0.55rem;
-  border: 1px solid color-mix(in srgb, var(--teal) 45%, transparent);
-  background-color: color-mix(in srgb, var(--teal) 12%, transparent);
+  justify-content: center;
+  padding: 0.38rem 0.72rem 0.28rem;
   color: var(--teal);
   font-family: var(--font-display);
   font-size: 0.78rem;
+  line-height: 1;
   font-weight: 600;
   letter-spacing: 0.08em;
+}
+
+.pf-badge::before,
+.pf-badge::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.pf-badge::before {
+  inset: 0;
+  z-index: -2;
+  background: color-mix(in srgb, var(--teal) 58%, transparent);
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c)
+  );
+}
+
+.pf-badge::after {
+  inset: 1px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--teal) 9%, var(--sheet-bg));
+  clip-path: polygon(
+    var(--c-in) 0,
+    calc(100% - var(--c-in)) 0,
+    100% var(--c-in),
+    100% calc(100% - var(--c-in)),
+    calc(100% - var(--c-in)) 100%,
+    var(--c-in) 100%,
+    0 calc(100% - var(--c-in)),
+    0 var(--c-in)
+  );
 }
 
 .pf-title {
@@ -89,24 +132,76 @@
 }
 
 .pf-btn {
+  --c: 4.5px;
+  --c-in: calc(var(--c) - 0.586px);
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  padding: 0.18rem 0.55rem;
-  border: 1px solid var(--rule-strong);
+  justify-content: center;
+  padding: 0.38rem 0.68rem 0.28rem;
+  border: 0;
   background: transparent;
   color: var(--gold);
   font-family: var(--font-display);
   font-size: 0.75rem;
+  line-height: 1;
   letter-spacing: 0.06em;
   text-decoration: none;
   cursor: pointer;
-  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+  transition: color 0.16s ease;
+}
+
+.pf-btn::before,
+.pf-btn::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  transition: background 0.16s ease;
+}
+
+.pf-btn::before {
+  inset: 0;
+  z-index: -2;
+  background: var(--rule-strong);
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c)
+  );
+}
+
+.pf-btn::after {
+  inset: 1px;
+  z-index: -1;
+  background: var(--sheet-bg);
+  clip-path: polygon(
+    var(--c-in) 0,
+    calc(100% - var(--c-in)) 0,
+    100% var(--c-in),
+    100% calc(100% - var(--c-in)),
+    calc(100% - var(--c-in)) 100%,
+    var(--c-in) 100%,
+    0 calc(100% - var(--c-in)),
+    0 var(--c-in)
+  );
 }
 
 .pf-btn:hover {
   color: var(--ruby);
-  border-color: var(--ruby);
-  background-color: var(--pf-hover-bg);
+}
+
+.pf-btn:hover::before {
+  background: var(--ruby);
+}
+
+.pf-btn:hover::after {
+  background: color-mix(in srgb, var(--ruby) 7%, var(--sheet-bg));
 }
 
 .pf-body {

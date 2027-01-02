@@ -1,0 +1,92 @@
+---
+import { generateBohemianCrown } from '../lib/geometry/bohemian-math';
+
+/**
+ * Mathematically generated Bohemian Title Crown:
+ * - Gaussian bell arch canopy + counter-phase damped harmonic guilloché ribbons
+ * - Central 8-fold watchmaker's guilloché rosette + 8-petal Rhodonea core (r = a cos 4θ)
+ * - Pair of Golden Logarithmic Spiral volutes (r = a · exp(bθ))
+ * - 4-petal Rhodonea blossoms placed at exact wave antinodes
+ */
+const g = generateBohemianCrown();
+---
+
+<div class="bohemian-crown" aria-hidden="true">
+  <svg
+    viewBox="0 0 680 96"
+    class="w-full max-w-[620px] h-auto mx-auto block"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <defs>
+      <linearGradient id="crown-gold-fade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="var(--gold)" stop-opacity="0" />
+        <stop offset="16%" stop-color="var(--gold)" stop-opacity="0.72" />
+        <stop offset="50%" stop-color="var(--gold)" stop-opacity="1" />
+        <stop offset="84%" stop-color="var(--gold)" stop-opacity="0.72" />
+        <stop offset="100%" stop-color="var(--gold)" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="crown-teal-fade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="var(--teal)" stop-opacity="0" />
+        <stop offset="18%" stop-color="var(--teal)" stop-opacity="0.62" />
+        <stop offset="50%" stop-color="var(--teal)" stop-opacity="0.9" />
+        <stop offset="82%" stop-color="var(--teal)" stop-opacity="0.62" />
+        <stop offset="100%" stop-color="var(--teal)" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+
+    {/* Gaussian-bell arch canopy */}
+    <path d={g.canopyOuter} stroke="url(#crown-gold-fade)" stroke-width="1.15" stroke-linecap="round" />
+    <path d={g.canopyInner} stroke="url(#crown-teal-fade)" stroke-width="0.75" stroke-linecap="round" />
+
+    {/* Counter-phase damped harmonic guilloché ribbons */}
+    <path d={g.guillocheRibbonA} stroke="url(#crown-gold-fade)" stroke-width="1" stroke-linecap="round" />
+    <path d={g.guillocheRibbonB} stroke="url(#crown-teal-fade)" stroke-width="0.85" stroke-linecap="round" />
+
+    {/* Twin Golden Logarithmic Spiral volutes */}
+    <path d={g.spiralLeft} stroke="var(--gold)" stroke-width="0.95" stroke-linecap="round" opacity="0.82" />
+    <path d={g.spiralRight} stroke="var(--gold)" stroke-width="0.95" stroke-linecap="round" opacity="0.82" />
+
+    {/* Flanking 4-petal Rhodonea blossoms at wave antinodes */}
+    {g.flankingRoses.map((d, idx) => (
+      <path
+        d={d}
+        fill={idx < 2 ? 'var(--ruby)' : 'var(--teal)'}
+        fill-opacity={idx < 2 ? '0.2' : '0.18'}
+        stroke={idx < 2 ? 'var(--ruby)' : 'var(--teal)'}
+        stroke-width="0.8"
+      />
+    ))}
+
+    {/* Harmonic accent nodes */}
+    {g.accentNodes.map((pt) => (
+      <circle cx={pt.x} cy={pt.y} r="1.45" fill="var(--gold)" opacity="0.78" />
+    ))}
+
+    {/* Central Prague Watchmaker's Guilloché Rosette */}
+    <circle cx="340" cy="44" r="26.5" fill="var(--sheet-bg)" />
+    <path
+      d={g.medallionOuter}
+      fill="var(--gold)"
+      fill-opacity="0.06"
+      stroke="var(--gold)"
+      stroke-width="1"
+    />
+    <path d={g.medallionBraidA} stroke="var(--gold)" stroke-width="0.85" opacity="0.88" />
+    <path d={g.medallionBraidB} stroke="var(--teal)" stroke-width="0.8" opacity="0.82" />
+    <path
+      d={g.medallionCoreStar}
+      fill="var(--ruby)"
+      fill-opacity="0.22"
+      stroke="var(--ruby)"
+      stroke-width="0.95"
+    />
+    <circle cx="340" cy="44" r="2.6" fill="var(--sheet-bg)" stroke="var(--gold)" stroke-width="0.9" />
+    <circle cx="340" cy="44" r="1.1" fill="var(--ruby)" />
+
+    {/* Subtle geometric base line */}
+    <path d="M244 77 H324" stroke="var(--rule-strong)" stroke-width="0.75" />
+    <path d="M356 77 H436" stroke="var(--rule-strong)" stroke-width="0.75" />
+    <path d="M340 74 L343 77 L340 80 L337 77 Z" fill="var(--gold)" opacity="0.85" />
+  </svg>
+</div>

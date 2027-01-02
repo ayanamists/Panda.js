@@ -1,6 +1,8 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import SiteFooter from '../components/SiteFooter.astro';
 import SiteNavbar from '../components/SiteNavbar.astro';
+import { generateCornerFlourish, generateP4mDamaskDataUri } from '../lib/geometry/bohemian-math';
 import type { Locale } from '../lib/i18n';
 import '../styles/globals.css';
 import '../styles/fonts.css';
@@ -13,6 +15,7 @@ interface Props {
   description?: string;
   wide?: boolean;
   showProgress?: boolean;
+  readingTitle?: string;
 }
 
 const {
@@ -21,7 +24,25 @@ const {
   description = 'Programming languages, static analysis, mathematical logic, and mechanized proofs',
   wide = false,
   showProgress = false,
+  readingTitle,
 } = Astro.props;
+
+const corners = ['cj-tl', 'cj-tr', 'cj-bl', 'cj-br'] as const;
+const cf = generateCornerFlourish();
+const damaskLight = generateP4mDamaskDataUri({
+  ogee: '#9e2d38',
+  braid: '#aa7b25',
+  rosette: '#186469',
+  dot: '#9e2d38',
+});
+const damaskDark = generateP4mDamaskDataUri({
+  ogee: '#e4b856',
+  braid: '#4fc0b5',
+  rosette: '#e35c61',
+  dot: '#e4b856',
+});
+const damaskStyle = `:root{--damask-img:${damaskLight};}.dark{--damask-img:${damaskDark};}`;
+const backToTopLabel = locale === 'zh-cn' ? '回顶' : locale === 'ja' ? '先頭へ' : 'Top';
 ---
 
 <!doctype html>
@@ -32,6 +53,7 @@ const {
     <link rel="icon" href="/favicon.ico" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -42,79 +64,124 @@ const {
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"
     />
+    <style set:html={damaskStyle} />
     <ClientRouter />
     <script is:inline>
       (() => {
-        const applyTheme = (doc) => {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const getMode = () => {
           try {
             const saved = localStorage.getItem('theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const isDark = saved === 'dark' || (!saved && prefersDark);
-            doc.documentElement.classList.toggle('dark', isDark);
+            if (saved === 'light' || saved === 'dark' || saved === 'auto') return saved;
           } catch {}
+          return 'auto';
+        };
+        const applyTheme = (doc) => {
+          const mode = getMode();
+          const isDark = mode === 'dark' || (mode === 'auto' && mq.matches);
+          doc.documentElement.dataset.themeMode = mode;
+          doc.documentElement.classList.toggle('dark', isDark);
         };
         applyTheme(document);
         document.addEventListener('astro:before-swap', (event) => {
           applyTheme(event.newDocument);
         });
+        if (!window.__folioThemeMqBound) {
+          window.__folioThemeMqBound = true;
+          mq.addEventListener('change', () => {
+            if (getMode() === 'auto') applyTheme(document);
+          });
+        }
       })();
     </script>
   </head>
   <body class="text-foreground bg-background">
     {showProgress && <div class="progress-thread" id="reading-progress" aria-hidden="true" />}
 
+    {readingTitle && (
+      <div class="reading-ribbon" id="reading-ribbon" aria-hidden="true">
+        <div class="reading-ribbon-inner">
+          <span class="font-heading text-[13.5px] text-[var(--heading)] truncate">
+            {readingTitle}
+          </span>
+          <button
+            type="button"
+            data-scroll-top
+            class="shrink-0 inline-flex items-center gap-1 font-heading text-[12px] tracking-[0.06em] text-[var(--gold)] hover:text-[var(--ruby)] transition-colors cursor-pointer bg-transparent border-0 p-0"
+          >
+            <span>↑</span>
+            <span>{backToTopLabel}</span>
+          </button>
+        </div>
+      </div>
+    )}
+
     <div class="folio-outer">
       <div class={`folio-sheet ${wide ? 'folio-wide' : ''}`} id="folio-sheet">
-        {/* Crisp Architectural Corner Miters (aligned cleanly to the inner frame) */}
-        <svg class="corner-jewel cj-tl" viewBox="0 0 28 28" aria-hidden="true">
-          <path d="M0.75 26 V0.75 H26" fill="none" stroke="currentColor" stroke-width="1.2" />
-          <path d="M5.5 16 V5.5 H16" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.72" />
-          <path d="M10.5 7.5 L13.5 10.5 L10.5 13.5 L7.5 10.5 Z" fill="currentColor" opacity="0.82" />
-          <circle cx="26" cy="0.75" r="1.15" fill="currentColor" />
-          <circle cx="0.75" cy="26" r="1.15" fill="currentColor" />
-        </svg>
-        <svg class="corner-jewel cj-tr" viewBox="0 0 28 28" aria-hidden="true">
-          <path d="M0.75 26 V0.75 H26" fill="none" stroke="currentColor" stroke-width="1.2" />
-          <path d="M5.5 16 V5.5 H16" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.72" />
-          <path d="M10.5 7.5 L13.5 10.5 L10.5 13.5 L7.5 10.5 Z" fill="currentColor" opacity="0.82" />
-          <circle cx="26" cy="0.75" r="1.15" fill="currentColor" />
-          <circle cx="0.75" cy="26" r="1.15" fill="currentColor" />
-        </svg>
-        <svg class="corner-jewel cj-bl" viewBox="0 0 28 28" aria-hidden="true">
-          <path d="M0.75 26 V0.75 H26" fill="none" stroke="currentColor" stroke-width="1.2" />
-          <path d="M5.5 16 V5.5 H16" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.72" />
-          <path d="M10.5 7.5 L13.5 10.5 L10.5 13.5 L7.5 10.5 Z" fill="currentColor" opacity="0.82" />
-          <circle cx="26" cy="0.75" r="1.15" fill="currentColor" />
-          <circle cx="0.75" cy="26" r="1.15" fill="currentColor" />
-        </svg>
-        <svg class="corner-jewel cj-br" viewBox="0 0 28 28" aria-hidden="true">
-          <path d="M0.75 26 V0.75 H26" fill="none" stroke="currentColor" stroke-width="1.2" />
-          <path d="M5.5 16 V5.5 H16" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.72" />
-          <path d="M10.5 7.5 L13.5 10.5 L10.5 13.5 L7.5 10.5 Z" fill="currentColor" opacity="0.82" />
-          <circle cx="26" cy="0.75" r="1.15" fill="currentColor" />
-          <circle cx="0.75" cy="26" r="1.15" fill="currentColor" />
-        </svg>
+        {/* Mathematically Computed Corner Flourishes: Concentric Quarter-Astroids + Twin Golden Log Spirals + Rhodonea */}
+        {corners.map((cls) => (
+          <svg class={`corner-jewel ${cls}`} viewBox="0 0 60 60" fill="none" aria-hidden="true">
+            <path d="M1.5 54 V1.5 H54" stroke="currentColor" stroke-width="1.2" />
+            <path d={cf.astroidOuter} stroke="currentColor" stroke-width="1" opacity="0.88" />
+            <path d={cf.astroidInner} stroke="var(--teal)" stroke-width="0.85" opacity="0.78" />
+            <path d={cf.spiralTop} stroke="currentColor" stroke-width="0.85" stroke-linecap="round" opacity="0.78" />
+            <path d={cf.spiralLeft} stroke="currentColor" stroke-width="0.85" stroke-linecap="round" opacity="0.78" />
+            <path
+              d={cf.cornerRose}
+              fill="var(--ruby)"
+              fill-opacity="0.24"
+              stroke="var(--ruby)"
+              stroke-width="0.8"
+            />
+            <circle cx={cf.focal.x} cy={cf.focal.y} r="1.25" fill="var(--ruby)" />
+            <circle cx="54" cy="1.5" r="1.35" fill="var(--ruby)" opacity="0.82" />
+            <circle cx="1.5" cy="54" r="1.35" fill="var(--ruby)" opacity="0.82" />
+          </svg>
+        ))}
 
         <SiteNavbar locale={locale} currentPath={Astro.url.pathname} />
         <slot />
+        <SiteFooter locale={locale} />
       </div>
     </div>
 
     <script>
       function initFolioChrome() {
         const prog = document.getElementById('reading-progress');
-        if (prog && !prog.dataset.progBound) {
-          prog.dataset.progBound = 'true';
-          const updateProgress = () => {
-            const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-            const ratio = Math.max(0, Math.min(1, window.scrollY / max));
-            prog.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        const ribbon = document.getElementById('reading-ribbon');
+        const topBtn = ribbon?.querySelector<HTMLButtonElement>('[data-scroll-top]');
+
+        if (topBtn && !topBtn.dataset.bound) {
+          topBtn.dataset.bound = 'true';
+          topBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+
+        if ((prog || ribbon) && !document.documentElement.dataset.folioScrollBound) {
+          document.documentElement.dataset.folioScrollBound = 'true';
+          const updateScrollChrome = () => {
+            const p = document.getElementById('reading-progress');
+            if (p) {
+              const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+              const ratio = Math.max(0, Math.min(1, window.scrollY / max));
+              p.style.transform = `scaleX(${ratio.toFixed(4)})`;
+            }
+            const r = document.getElementById('reading-ribbon');
+            if (r) {
+              const show = window.scrollY > 320;
+              r.classList.toggle('is-visible', show);
+              r.setAttribute('aria-hidden', show ? 'false' : 'true');
+            }
           };
-          updateProgress();
-          window.addEventListener('scroll', updateProgress, { passive: true });
+          updateScrollChrome();
+          window.addEventListener('scroll', updateScrollChrome, { passive: true });
           document.addEventListener(
             'astro:before-preparation',
-            () => window.removeEventListener('scroll', updateProgress),
+            () => {
+              window.removeEventListener('scroll', updateScrollChrome);
+              delete document.documentElement.dataset.folioScrollBound;
+            },
             { once: true },
           );
         }

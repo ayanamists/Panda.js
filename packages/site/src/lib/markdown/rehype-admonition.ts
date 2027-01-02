@@ -1,5 +1,6 @@
 import type { Element, ElementContent, Root } from 'hast';
 import { visit } from 'unist-util-visit';
+import { rhodoneaPath, superellipsePath } from '../geometry/bohemian-math.ts';
 
 function getClassList(node: Element): string[] {
   const cls: unknown = node.properties?.className;
@@ -9,6 +10,7 @@ function getClassList(node: Element): string[] {
 }
 
 function makeIconSvg(kind: string): Element {
+  /* Computed mathematical emblems: Astroid superellipse (WARNING) & 4-petal Rhodonea (NOTE) */
   const paths: ElementContent[] =
     kind === 'WARNING'
       ? [
@@ -16,20 +18,20 @@ function makeIconSvg(kind: string): Element {
             type: 'element',
             tagName: 'path',
             properties: {
-              d: 'M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z',
+              d: superellipsePath(12, 12, 9.5, 9.5, 0.82, 64),
             },
             children: [],
           },
           {
             type: 'element',
             tagName: 'line',
-            properties: { x1: '12', y1: '9', x2: '12', y2: '13' },
+            properties: { x1: '12', y1: '7.8', x2: '12', y2: '13' },
             children: [],
           },
           {
             type: 'element',
-            tagName: 'line',
-            properties: { x1: '12', y1: '17', x2: '12.01', y2: '17' },
+            tagName: 'circle',
+            properties: { cx: '12', cy: '15.8', r: '0.85', fill: 'currentColor', stroke: 'none' },
             children: [],
           },
         ]
@@ -37,46 +39,30 @@ function makeIconSvg(kind: string): Element {
         ? [
             {
               type: 'element',
+              tagName: 'path',
+              properties: {
+                d: rhodoneaPath(12, 12, 9.5, 2, 0, 72),
+              },
+              children: [],
+            },
+            {
+              type: 'element',
               tagName: 'circle',
-              properties: { cx: '12', cy: '12', r: '10' },
-              children: [],
-            },
-            {
-              type: 'element',
-              tagName: 'line',
-              properties: { x1: '12', y1: '16', x2: '12', y2: '12' },
-              children: [],
-            },
-            {
-              type: 'element',
-              tagName: 'line',
-              properties: { x1: '12', y1: '8', x2: '12.01', y2: '8' },
+              properties: { cx: '12', cy: '12', r: '1.6', fill: 'currentColor', stroke: 'none' },
               children: [],
             },
           ]
         : [
             {
               type: 'element',
-              tagName: 'rect',
-              properties: { x: '3', y: '3', width: '18', height: '18', rx: '2' },
+              tagName: 'path',
+              properties: { d: superellipsePath(12, 12, 9, 9, 0.85, 64) },
               children: [],
             },
             {
               type: 'element',
               tagName: 'circle',
-              properties: { cx: '8', cy: '12', r: '1' },
-              children: [],
-            },
-            {
-              type: 'element',
-              tagName: 'circle',
-              properties: { cx: '12', cy: '12', r: '1' },
-              children: [],
-            },
-            {
-              type: 'element',
-              tagName: 'circle',
-              properties: { cx: '16', cy: '12', r: '1' },
+              properties: { cx: '12', cy: '12', r: '2' },
               children: [],
             },
           ];
@@ -89,7 +75,7 @@ function makeIconSvg(kind: string): Element {
       viewBox: '0 0 24 24',
       fill: 'none',
       stroke: 'currentColor',
-      strokeWidth: '1.75',
+      strokeWidth: '1.4',
       strokeLinecap: 'round',
       strokeLinejoin: 'round',
       ariaHidden: 'true',

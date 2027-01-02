@@ -1,0 +1,53 @@
+---
+import { lemniscatePath, rhodoneaPath } from '../lib/geometry/bohemian-math';
+import { getMessages, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+
+const crestLemniscate = lemniscatePath(48, 12, 16, 96);
+const crestRose = rhodoneaPath(48, 12, 6.2, 4, 0, 96);
+---
+
+<footer class="folio-colophon mt-14 pt-7 border-t border-[var(--rule)]">
+  <div class="colophon-crest" aria-hidden="true">
+    <svg viewBox="0 0 96 24" class="w-[82px] h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 12 H22 M74 12 H94" stroke="var(--gold)" stroke-width="0.75" opacity="0.62" />
+      <path d={crestLemniscate} stroke="var(--teal)" stroke-width="0.85" fill="var(--teal)" fill-opacity="0.08" />
+      <path d={crestRose} fill="var(--ruby)" fill-opacity="0.28" stroke="var(--ruby)" stroke-width="0.8" />
+      <circle cx="48" cy="12" r="1.4" fill="var(--sheet-bg)" stroke="var(--gold)" stroke-width="0.75" />
+    </svg>
+  </div>
+
+  <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-[var(--muted)] font-heading">
+    <span class="text-[var(--muted)]">© Chenxi Li</span>
+
+    <div class="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1">
+      <a
+        href="https://github.com/ayanamists"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-[var(--muted)] hover:text-[var(--ruby)] transition-colors duration-150"
+      >
+        GitHub
+      </a>
+      <span class="text-[var(--gold)]/45 text-[7px]" aria-hidden="true">◆</span>
+      <a
+        href="https://wiki.ayayaya.org"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-[var(--muted)] hover:text-[var(--ruby)] transition-colors duration-150"
+      >
+        Wiki
+      </a>
+      <span class="text-[var(--gold)]/45 text-[7px]" aria-hidden="true">◆</span>
+      <span class="font-mono text-[12px] text-[var(--muted)] select-all" title={messages.Index.contract_title}>
+        {messages.Index.contract}
+      </span>
+    </div>
+  </div>
+</footer>

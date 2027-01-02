@@ -8,7 +8,7 @@ const stringList = z
 
 const posts = defineCollection({
   loader: glob({
-    pattern: '**/*.md',
+    pattern: '**/*.{zh-cn,en,ja}.md',
     base: './src/content/posts',
     // Preserve dots in `<slug>.<locale>.md` (default Astro glob strips dots).
     generateId: ({ entry }) => entry.replace(/\.md$/i, ''),

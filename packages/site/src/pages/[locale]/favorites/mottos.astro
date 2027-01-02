@@ -1,5 +1,6 @@
 ---
 import BohemianFrieze from '../../../components/BohemianFrieze.astro';
+import OrnamentRule from '../../../components/OrnamentRule.astro';
 import QuoteCard from '../../../components/QuoteCard.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getMessages, LOCALES, type Locale } from '../../../lib/i18n';
@@ -14,15 +15,15 @@ const messages = getMessages(locale);
 const quotes = [
   {
     text: `It is not only the violin that shapes the violinist, we are all shaped by the tools we train ourselves to use, and in this respect programming languages have a devious influence: they shape our thinking habits.`,
-    author: 'Edsger W.Dijkstra',
+    author: 'Edsger W. Dijkstra',
     from: 'To the members of the Budget Council',
     originURL: 'https://www.cs.utexas.edu/users/EWD/transcriptions/OtherDocs/Haskell.html',
     avatarURL: 'https://upload.wikimedia.org/wikipedia/commons/d/d9/Edsger_Wybe_Dijkstra.jpg',
   },
   {
     text: "Young man, in mathematics you don't understand things. You just get used to them.",
-    author: 'John Von Neumann',
-    from: 'Quoted from The Dancing Wu Li Masters: An Overview of the New Physics. By Gary Zukav',
+    author: 'John von Neumann',
+    from: 'Quoted from The Dancing Wu Li Masters: An Overview of the New Physics, by Gary Zukav',
     originURL: 'https://todayinsci.com/V/VonNeumann_John/VonNeumannJohn-UnderstandQuote500px.htm',
     avatarURL: 'https://upload.wikimedia.org/wikipedia/commons/5/5e/JohnvonNeumann-LosAlamos.gif',
   },
@@ -35,11 +36,12 @@ const quotes = [
   },
   {
     text: 'わたし、気になります！',
-    author: '千反田えるが',
+    author: '千反田える',
     from: '米沢穂信『〈古典部〉シリーズ』',
     originURL:
       'https://dic.pixiv.net/a/%E3%82%8F%E3%81%9F%E3%81%97%E3%80%81%E6%B0%97%E3%81%AB%E3%81%AA%E3%82%8A%E3%81%BE%E3%81%99',
     avatarURL: 'https://livedoor.blogimg.jp/acideigakan/imgs/f/5/f5af7021.jpg',
+    cjkBrackets: true,
   },
 ];
 
@@ -47,22 +49,23 @@ const drawLabel = locale === 'zh-cn' ? '抽一签 ↻' : locale === 'ja' ? '一�
 ---
 
 <BaseLayout locale={locale} title={`${messages.Favorites.mottos} · Aya's Blog`}>
-  <main class="relative z-10 w-full max-w-3xl mx-auto py-10 lg:py-14">
+  <main class="relative z-10 w-full max-w-3xl mx-auto py-10 lg:py-12">
     <header class="text-center mb-10">
-      <div class="ornament-rule mb-4" aria-hidden="true"><span>◆ ✦ ◆</span></div>
-      <h1 class="text-3xl font-heading tracking-[0.12em] text-[var(--heading)] mb-4">
+      <OrnamentRule compact class="mb-5" />
+      <h1 class="text-3xl font-heading font-semibold tracking-[0.14em] text-[var(--heading)] mb-4">
         {messages.Favorites.mottos}
       </h1>
       <button
         type="button"
         data-draw-motto
-        class="border border-[var(--rule-strong)] px-4 py-1.5 font-heading text-[14.5px] tracking-[0.06em] text-[var(--gold)] hover:border-[var(--ruby)] hover:text-[var(--ruby)] hover:bg-[var(--gold)]/8 transition-colors duration-150 cursor-pointer"
+        data-tone="gold"
+        class="folio-btn !px-5 text-[14px]"
       >
-        ✦ {drawLabel}
+        {drawLabel}
       </button>
     </header>
 
-    <div class="flex flex-col gap-5" data-motto-list>
+    <div class="flex flex-col gap-6" data-motto-list>
       {quotes.map((q, idx) => (
         <div data-motto-card={idx} class="transition-all duration-300">
           <QuoteCard {...q} />
@@ -89,7 +92,8 @@ const drawLabel = locale === 'zh-cn' ? '抽一签 ↻' : locale === 'ja' ? '一�
 
       cards.forEach((card, i) => {
         const picked = i === next;
-        card.style.opacity = picked ? '1' : '0.45';
+        card.style.opacity = picked ? '1' : '0.42';
+        card.style.transform = picked ? 'scale(1.01)' : 'scale(0.995)';
       });
       cards[next].scrollIntoView({ behavior: 'smooth', block: 'center' });
     });

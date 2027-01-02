@@ -97,7 +97,7 @@ test('garden menu opens mottos', async ({ page }) => {
   await page.getByRole('menuitem', { name: '格言' }).click();
   await expect(page).toHaveURL(/\/zh-cn\/favorites\/mottos\/?$/);
   await expect(page.locator('h1')).toContainText('格言');
-  await expect(page.getByText(/Edsger W\.Dijkstra/)).toBeVisible();
+  await expect(page.getByText(/Edsger W\.\s*Dijkstra/)).toBeVisible();
 });
 
 test('Lean 4 literate proof block supports tactic stepping, hover tooltip, inline goals, and Lean4Web', async ({

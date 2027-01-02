@@ -1,8 +1,9 @@
 ---
+import OrnamentRule from '../../../components/OrnamentRule.astro';
 import PostDate from '../../../components/PostDate.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { LOCALES, type Locale } from '../../../lib/i18n';
-import { getPublishedPostsByLocale, type ParsedPost } from '../../../lib/posts';
+import { formatEditorialTitle, getCategoryTone, getPublishedPostsByLocale, type ParsedPost } from '../../../lib/posts';
 
 export function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }));
@@ -39,10 +40,12 @@ const countUnit = locale === 'zh-cn' ? '篇' : locale === 'ja' ? '件' : 'posts'
 ---
 
 <BaseLayout locale={locale} title="Archive · Aya's Blog">
-  <main class="relative z-10 mx-auto w-full max-w-3xl py-10 sm:py-14">
+  <main class="relative z-10 mx-auto w-full max-w-3xl py-10 sm:py-12">
     <header class="mb-10">
+      <OrnamentRule compact class="mb-6" />
+
       <div class="flex flex-wrap items-baseline justify-between gap-4">
-        <h1 class="font-heading text-2xl sm:text-[32px] font-semibold tracking-[0.01em] text-[var(--heading)]">
+        <h1 class="font-heading text-2xl sm:text-[32px] font-semibold tracking-[0.02em] text-[var(--heading)]">
           Archive
         </h1>
         <span
@@ -55,59 +58,77 @@ const countUnit = locale === 'zh-cn' ? '篇' : locale === 'ja' ? '件' : 'posts'
         </span>
       </div>
 
-      {/* Zero-reload category filter strip with clean solid ruby active rule */}
+      {/* Zero-reload category filter strip with jewel active rule */}
       {categories.length > 0 && (
         <div
-          class="mt-6 border-b border-[var(--rule)] flex flex-wrap items-center gap-x-6 gap-y-2"
+          class="mt-6 border-b border-[var(--rule)] flex flex-wrap items-center gap-x-5 gap-y-2"
           data-cat-strip
         >
           <button
             type="button"
             data-cat-btn="all"
-            class="relative pb-2.5 cat-tab-active font-heading text-[15px] text-[var(--heading)] font-medium cursor-pointer bg-transparent transition-colors duration-150"
+            class="relative pb-2.5 cat-tab-active font-heading text-[14.5px] text-[var(--heading)] font-medium cursor-pointer bg-transparent transition-colors duration-150"
             aria-pressed="true"
           >
             {allLabel}
           </button>
           {categories.map((cat) => (
-            <button
-              type="button"
-              data-cat-btn={cat}
-              class="relative pb-2.5 font-heading text-[15px] text-[var(--muted)] hover:text-[var(--heading)] cursor-pointer bg-transparent transition-colors duration-150"
-              aria-pressed="false"
-            >
-              {cat}
-            </button>
+            <>
+              <span class="pb-2.5 text-[7px] text-[var(--gold)]/45 select-none" aria-hidden="true">◆</span>
+              <button
+                type="button"
+                data-cat-btn={cat}
+                class="relative pb-2.5 font-heading text-[14.5px] text-[var(--muted)] hover:text-[var(--heading)] cursor-pointer bg-transparent transition-colors duration-150"
+                aria-pressed="false"
+              >
+                {cat}
+              </button>
+            </>
           ))}
         </div>
       )}
     </header>
 
-    <div class="space-y-10" data-archive-years>
+    <div class="space-y-9" data-archive-years>
       {years.map(([year, yearPosts]) => (
-        <section data-year-group class="grid grid-cols-1 sm:grid-cols-[5.5rem_1fr] gap-2 sm:gap-8 items-baseline pt-6 border-t border-[var(--rule)] first:border-t-0 first:pt-0">
-          <h2 class="font-heading text-[15px] font-semibold tracking-[0.04em] text-[var(--gold)] tabular-nums">
+        <section
+          data-year-group
+          class="grid grid-cols-1 sm:grid-cols-[6rem_1fr] gap-2 sm:gap-8 items-baseline pt-6 border-t border-[var(--rule)] first:border-t-0 first:pt-0"
+        >
+          <h2 class="font-heading text-[16px] italic font-semibold tracking-[0.04em] text-[var(--gold)] tabular-nums">
             {year}
           </h2>
-          <ul class="space-y-0.5">
-            {yearPosts.map((post) => (
-              <li
-                data-post-item
-                data-categories={post.entry.data.categories.join('|')}
-              >
-                <a
-                  href={`/${locale}/posts/${post.slug}`}
-                  class="group flex items-baseline justify-between gap-5 py-2.5 transition-colors duration-150"
+          <ul class="space-y-0.5 pl-1">
+            {yearPosts.map((post) => {
+              const firstCat = post.entry.data.categories[0];
+              return (
+                <li
+                  data-post-item
+                  data-categories={post.entry.data.categories.join('|')}
                 >
-                  <span class="text-[17px] text-[var(--ink)] group-hover:text-[var(--ruby)] transition-colors duration-150 font-heading leading-[1.5]">
-                    {post.entry.data.title}
-                  </span>
-                  <span class="shrink-0">
-                    <PostDate date={post.entry.data.date} compact />
-                  </span>
-                </a>
-              </li>
-            ))}
+                  <a
+                    href={`/${locale}/posts/${post.slug}`}
+                    class="catalogue-row group"
+                  >
+                    <span class="text-[17px] text-[var(--ink)] group-hover:text-[var(--ruby)] transition-colors duration-150 font-heading leading-[1.52]">
+                      {formatEditorialTitle(post.entry.data.title)}
+                    </span>
+                    <span class="catalogue-leader" aria-hidden="true" />
+                    {firstCat && (
+                      <span
+                        class="hidden sm:inline-flex folio-tag shrink-0"
+                        data-tone={getCategoryTone(firstCat)}
+                      >
+                        {firstCat}
+                      </span>
+                    )}
+                    <span class="shrink-0">
+                      <PostDate date={post.entry.data.date} compact />
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}

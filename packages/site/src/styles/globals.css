@@ -12,17 +12,21 @@
   --outer-bg: #ebe0cc;
   --sheet-bg: #faf4e8;
   --sheet-sub: #f2e8d6;
+  --sheet-tint: #f6eedf;
   --ink: #271b22;
   --heading: #1b1118;
   --muted: #6e5964;
   --ruby: #9e2d38;
   --gold: #aa7b25;
   --teal: #186469;
+  --plum: #6f3b62;
   --rule: rgba(170, 123, 37, 0.24);
-  --rule-strong: rgba(170, 123, 37, 0.48);
-  --rule-teal: rgba(24, 100, 105, 0.26);
-  --damask-stroke: rgba(158, 45, 56, 0.085);
-  --sheet-shadow: 0 18px 54px rgba(56, 36, 20, 0.14);
+  --rule-strong: rgba(170, 123, 37, 0.5);
+  --rule-teal: rgba(24, 100, 105, 0.28);
+  --damask-opacity: 0.14;
+  --sheet-shadow:
+    0 24px 64px rgba(56, 36, 20, 0.16),
+    0 4px 16px rgba(56, 36, 20, 0.08);
 
   /* Semantic tokens mapped to Bohemian palette */
   --color-background: #ebe0cc;
@@ -38,17 +42,21 @@
   --outer-bg: #0c0810;
   --sheet-bg: #17101c;
   --sheet-sub: #1f1627;
+  --sheet-tint: #1b1322;
   --ink: #efe5d5;
   --heading: #fae9c4;
   --muted: #a392a8;
   --ruby: #e35c61;
   --gold: #e4b856;
   --teal: #4fc0b5;
-  --rule: rgba(228, 184, 86, 0.16);
-  --rule-strong: rgba(228, 184, 86, 0.36);
-  --rule-teal: rgba(79, 192, 181, 0.22);
-  --damask-stroke: rgba(228, 184, 86, 0.07);
-  --sheet-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+  --plum: #c28ec7;
+  --rule: rgba(228, 184, 86, 0.18);
+  --rule-strong: rgba(228, 184, 86, 0.4);
+  --rule-teal: rgba(79, 192, 181, 0.24);
+  --damask-opacity: 0.14;
+  --sheet-shadow:
+    0 32px 90px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(228, 184, 86, 0.08);
 
   --color-background: #0c0810;
   --color-foreground: #efe5d5;
@@ -72,7 +80,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 76px;
+    scroll-padding-top: 84px;
     background-color: var(--outer-bg);
     color: var(--ink);
     font-synthesis: none;
@@ -88,21 +96,57 @@
     text-rendering: optimizeLegibility;
     font-kerning: normal;
   }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--gold) 28%, transparent);
+    color: var(--heading);
+  }
 }
 
-/* Outer Bohemian Salon Diamond-Rosette Endpaper Pattern */
+/* ============================================================================
+   OUTER BOHEMIAN WALLPAPER GROUP p4m DAMASK ENDPAPER (Computed in bohemian-math.ts)
+   ============================================================================ */
 body::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background-image:
-    radial-gradient(circle at 0 0, var(--damask-stroke) 2px, transparent 2.5px),
-    radial-gradient(circle at 28px 28px, var(--damask-stroke) 2px, transparent 2.5px),
-    linear-gradient(45deg, transparent 48.5%, var(--damask-stroke) 49.5%, var(--damask-stroke) 50.5%, transparent 51.5%),
-    linear-gradient(-45deg, transparent 48.5%, var(--damask-stroke) 49.5%, var(--damask-stroke) 50.5%, transparent 51.5%);
-  background-size: 56px 56px;
+  opacity: var(--damask-opacity);
+  background-image: var(--damask-img);
+  background-size: 104px 104px;
+}
+
+.dark body::before {
+  opacity: 0.16;
+}
+
+/* Soft desk-edge ambient vignette */
+body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(ellipse at 50% 28%, transparent 52%, rgba(56, 36, 20, 0.14) 100%);
+}
+
+.dark body::after {
+  background: radial-gradient(ellipse at 50% 18%, rgba(228, 184, 86, 0.05) 0%, transparent 55%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+/* 3-State Theme Toggle Icon Visibility (Auto / Light / Dark — zero FOUC) */
+.theme-icon-auto,
+.theme-icon-light,
+.theme-icon-dark {
+  display: none;
+}
+
+html:not([data-theme-mode]) .theme-icon-auto,
+html[data-theme-mode="auto"] .theme-icon-auto,
+html[data-theme-mode="light"] .theme-icon-light,
+html[data-theme-mode="dark"] .theme-icon-dark {
+  display: block;
 }
 
 /* Delicate Jewel Reading Progress Thread */
@@ -111,7 +155,7 @@ body::before {
   top: 0;
   left: 0;
   right: 0;
-  height: 2px;
+  height: 2.5px;
   z-index: 100;
   background: linear-gradient(90deg, var(--teal), var(--gold), var(--ruby));
   transform-origin: left center;
@@ -119,13 +163,62 @@ body::before {
   pointer-events: none;
 }
 
+/* Subtle sticky reading ribbon on scrolled articles */
+.reading-ribbon {
+  position: fixed;
+  top: 2.5px;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.reading-ribbon.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.reading-ribbon-inner {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 1.25rem;
+  padding: 0.48rem 2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--sheet-bg);
+  border-bottom: 1px solid var(--rule-strong);
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  box-shadow: 0 8px 24px rgba(27, 17, 24, 0.1);
+}
+
+.dark .reading-ribbon-inner {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 768px) {
+  .reading-ribbon-inner {
+    margin: 0 0.45rem;
+    padding: 0.4rem 1.15rem;
+  }
+}
+
 /* ============================================================================
-   THE ILLUMINATED FOLIO SHEET (Architectural Double Frame)
+   THE ILLUMINATED FOLIO SHEET (Architectural Double Frame + Rag Paper Texture)
    ============================================================================ */
 .folio-outer {
   position: relative;
   z-index: 1;
-  padding: 1.5rem 1.25rem 3.5rem;
+  padding: 1.75rem 1.25rem 3.75rem;
 }
 
 @media (max-width: 768px) {
@@ -143,8 +236,31 @@ body::before {
   box-shadow:
     inset 0 0 0 7px var(--sheet-bg),
     inset 0 0 0 8px var(--rule-teal),
+    inset 0 0 0 11px var(--sheet-bg),
+    inset 0 0 0 11.75px color-mix(in srgb, var(--gold) 22%, transparent),
     var(--sheet-shadow);
-  padding: 1.5rem 3.25rem 4.25rem;
+  padding: 1.75rem 3.5rem 3.5rem;
+  overflow: clip;
+}
+
+/* Subtle tactile paper fiber grain (light) & candlelit velvet ambient glow (dark) */
+.folio-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(ellipse 80% 42% at 50% 0%, rgba(255, 252, 244, 0.65) 0%, transparent 70%),
+    radial-gradient(ellipse 100% 30% at 50% 100%, rgba(170, 123, 37, 0.055) 0%, transparent 72%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+.dark .folio-sheet::before {
+  background-image:
+    radial-gradient(ellipse 72% 36% at 50% 0%, rgba(228, 184, 86, 0.075) 0%, transparent 70%),
+    radial-gradient(ellipse 65% 32% at 50% 100%, rgba(79, 192, 181, 0.045) 0%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
 }
 
 .folio-sheet.folio-wide {
@@ -153,13 +269,13 @@ body::before {
 
 @media (min-width: 769px) {
   .folio-sheet.folio-wide {
-    padding-inline: 2.25rem;
+    padding-inline: 2.5rem;
   }
 }
 
 @media (max-width: 768px) {
   .folio-sheet {
-    padding: 1.15rem 1.15rem 2.75rem;
+    padding: 1.15rem 1.15rem 2.5rem;
     box-shadow:
       inset 0 0 0 4px var(--sheet-bg),
       inset 0 0 0 5px var(--rule-teal),
@@ -167,29 +283,525 @@ body::before {
   }
 }
 
-/* Architectural Corner Miters — anchored cleanly on the 8px inner frame */
+/* Bespoke Art Nouveau Scrollwork Corner Flourishes */
 .corner-jewel {
   position: absolute;
-  width: 26px;
-  height: 26px;
+  width: 52px;
+  height: 52px;
   z-index: 3;
   color: var(--gold);
   pointer-events: none;
 }
-.cj-tl { top: 8px; left: 8px; }
-.cj-tr { top: 8px; right: 8px; transform: scaleX(-1); }
-.cj-bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
-.cj-br { bottom: 8px; right: 8px; transform: scale(-1, -1); }
+.cj-tl { top: 7px; left: 7px; }
+.cj-tr { top: 7px; right: 7px; transform: scaleX(-1); }
+.cj-bl { bottom: 7px; left: 7px; transform: scaleY(-1); }
+.cj-br { bottom: 7px; right: 7px; transform: scale(-1, -1); }
 
 @media (max-width: 768px) {
   .corner-jewel {
-    width: 18px;
-    height: 18px;
+    width: 30px;
+    height: 30px;
   }
-  .cj-tl { top: 5px; left: 5px; }
-  .cj-tr { top: 5px; right: 5px; }
-  .cj-bl { bottom: 5px; left: 5px; }
-  .cj-br { bottom: 5px; right: 5px; }
+  .cj-tl { top: 4px; left: 4px; }
+  .cj-tr { top: 4px; right: 4px; }
+  .cj-bl { bottom: 4px; left: 4px; }
+  .cj-br { bottom: 4px; right: 4px; }
+}
+
+/* ============================================================================
+   BOHEMIAN ORNAMENTS, PLATES, SEALS & CATALOGUE HELPERS
+   ============================================================================ */
+.bohemian-crown {
+  margin: -0.25rem auto 0.35rem;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bohemian-divider {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bohemian-divider-compact svg {
+  max-width: 240px;
+}
+
+/* Mathematically Computed Astroid-Notched Cartouche Cards (FolioCard.astro) */
+.folio-cartouche-card {
+  position: relative;
+  border: 1px solid var(--rule-strong);
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.folio-cartouche-plate {
+  background-color: var(--sheet-tint);
+  border-left: 3px solid var(--ruby);
+  box-shadow:
+    inset 0 0 0 4px var(--sheet-tint),
+    inset 0 0 0 5px color-mix(in srgb, var(--gold) 22%, transparent);
+  padding: 1.45rem 1.65rem 1.45rem 1.75rem;
+}
+
+.folio-cartouche-epigraph {
+  background-color: var(--sheet-sub);
+  box-shadow:
+    inset 0 0 0 4px var(--sheet-sub),
+    inset 0 0 0 5px color-mix(in srgb, var(--teal) 24%, transparent);
+  padding: 1.55rem 1.65rem 1.35rem;
+}
+
+.folio-cartouche-card:hover {
+  border-color: var(--gold);
+}
+
+.folio-cartouche-plate:hover {
+  border-left-color: var(--ruby);
+}
+
+.fc-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  z-index: 2;
+}
+.fc-tl { top: 4px; left: 4px; }
+.fc-tr { top: 4px; right: 4px; transform: scaleX(-1); }
+.fc-bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+.fc-br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+
+.folio-cartouche-plate .fc-tl,
+.folio-cartouche-plate .fc-bl {
+  left: 5px;
+}
+
+/* ============================================================================
+   MATHEMATICALLY BEVELED & CONCAVE-NOTCHED BOHEMIAN BOX SYSTEM
+   - Exact Euclidean parallel offset for 45° chamfered octagons:
+     inner chamfer c_in = c - (2 - √2)·t ≈ c - 0.586px (exact 1.0px diagonal stroke)
+   - Concentric radial-gradient corner masks for concave-notched enamel plaques:
+     outer punch r = 4.5px at (0,0), inner punch r = 5.5px at (-1px,-1px)
+   ============================================================================ */
+
+/* Tier A: Chamfered Octagonal Bookbinder's Category Ticket */
+.folio-tag {
+  --box-accent: var(--teal);
+  --c: 4.5px;
+  --c-in: calc(var(--c) - 0.586px);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.62rem 0.22rem;
+  font-family: var(--font-heading);
+  font-size: 11.5px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--box-accent) 92%, var(--ink));
+  white-space: nowrap;
+  transition: color 0.16s ease, transform 0.16s ease;
+}
+
+/* Put LXGW WenKai first on Chinese tags so Newsreader's deep Latin descent never shifts CJK upward */
+html[lang="zh-cn"] .folio-tag {
+  font-family: 'LXGW WenKai', 'Newsreader', Georgia, serif;
+  padding: 0.27rem 0.62rem 0.24rem;
+}
+
+.folio-tag::before,
+.folio-tag::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  transition: background 0.16s ease, opacity 0.16s ease;
+}
+
+.folio-tag::before {
+  inset: 0;
+  z-index: -2;
+  background: color-mix(in srgb, var(--box-accent) 52%, transparent);
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c)
+  );
+}
+
+.folio-tag::after {
+  inset: 1px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--box-accent) 7.5%, var(--sheet-bg));
+  clip-path: polygon(
+    var(--c-in) 0,
+    calc(100% - var(--c-in)) 0,
+    100% var(--c-in),
+    100% calc(100% - var(--c-in)),
+    calc(100% - var(--c-in)) 100%,
+    var(--c-in) 100%,
+    0 calc(100% - var(--c-in)),
+    0 var(--c-in)
+  );
+}
+
+.dark .folio-tag {
+  color: color-mix(in srgb, var(--box-accent) 92%, var(--heading));
+}
+
+.dark .folio-tag::before {
+  background: color-mix(in srgb, var(--box-accent) 46%, transparent);
+}
+
+.dark .folio-tag::after {
+  background: color-mix(in srgb, var(--box-accent) 11%, var(--sheet-bg));
+}
+
+.catalogue-row:hover .folio-tag::before {
+  background: color-mix(in srgb, var(--box-accent) 82%, transparent);
+}
+
+.catalogue-row:hover .folio-tag::after {
+  background: color-mix(in srgb, var(--box-accent) 13%, var(--sheet-bg));
+}
+
+/* Larger variant for article header category */
+.folio-tag-lg {
+  --c: 5.5px;
+  padding: 0.42rem 0.88rem 0.3rem;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+}
+
+html[lang="zh-cn"] .folio-tag-lg {
+  padding: 0.36rem 0.88rem 0.32rem;
+}
+
+/* Tier B: Concave-Notched Enamel Nameplate (Concentric Quarter-Circle Corner Punches) */
+.folio-plaque {
+  --box-accent: var(--gold);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.44rem 0.85rem 0.38rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--box-accent) 94%, var(--ink));
+}
+
+.folio-plaque::before,
+.folio-plaque::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.folio-plaque::before {
+  inset: 0;
+  z-index: -2;
+  background: color-mix(in srgb, var(--box-accent) 68%, transparent);
+  -webkit-mask-image:
+    radial-gradient(circle 4.5px at 0 0, transparent 4.2px, #000 4.6px),
+    radial-gradient(circle 4.5px at 100% 0, transparent 4.2px, #000 4.6px),
+    radial-gradient(circle 4.5px at 0 100%, transparent 4.2px, #000 4.6px),
+    radial-gradient(circle 4.5px at 100% 100%, transparent 4.2px, #000 4.6px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle 4.5px at 0 0, transparent 4.2px, #000 4.6px),
+    radial-gradient(circle 4.5px at 100% 0, transparent 4.2px, #000 4.6px),
+    radial-gradient(circle 4.5px at 0 100%, transparent 4.2px, #000 4.6px),
+    radial-gradient(circle 4.5px at 100% 100%, transparent 4.2px, #000 4.6px);
+  mask-composite: intersect;
+}
+
+.folio-plaque::after {
+  inset: 1px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--box-accent) 8.5%, var(--sheet-bg));
+  -webkit-mask-image:
+    radial-gradient(circle 5.5px at -1px -1px, transparent 5.2px, #000 5.6px),
+    radial-gradient(circle 5.5px at calc(100% + 1px) -1px, transparent 5.2px, #000 5.6px),
+    radial-gradient(circle 5.5px at -1px calc(100% + 1px), transparent 5.2px, #000 5.6px),
+    radial-gradient(circle 5.5px at calc(100% + 1px) calc(100% + 1px), transparent 5.2px, #000 5.6px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle 5.5px at -1px -1px, transparent 5.2px, #000 5.6px),
+    radial-gradient(circle 5.5px at calc(100% + 1px) -1px, transparent 5.2px, #000 5.6px),
+    radial-gradient(circle 5.5px at -1px calc(100% + 1px), transparent 5.2px, #000 5.6px),
+    radial-gradient(circle 5.5px at calc(100% + 1px) calc(100% + 1px), transparent 5.2px, #000 5.6px);
+  mask-composite: intersect;
+}
+
+.dark .folio-plaque {
+  color: var(--box-accent);
+}
+
+/* Tier C: Engraved Double-Beveled Interactive Press Buttons (DOI, BibTeX, Draw, Archive) */
+.folio-btn {
+  --box-accent: var(--gold);
+  --c: 5.5px;
+  --c-in: calc(var(--c) - 0.586px);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.88rem 0.42rem;
+  border: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--box-accent) 92%, var(--ink));
+  font-family: var(--font-heading);
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.16s ease, transform 0.14s ease;
+}
+
+html[lang="zh-cn"] .folio-btn:not(.folio-btn-mono):not(.folio-btn-latin) {
+  font-family: 'LXGW WenKai', 'Newsreader', Georgia, serif;
+  padding: 0.46rem 0.9rem 0.42rem;
+}
+
+.folio-btn.folio-btn-latin {
+  font-family: 'Newsreader', Georgia, serif;
+  padding: 0.52rem 0.9rem 0.4rem;
+}
+
+.folio-btn.folio-btn-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  padding: 0.48rem 0.85rem 0.42rem;
+}
+
+.folio-btn::before,
+.folio-btn::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  transition: background 0.16s ease;
+}
+
+.folio-btn::before {
+  inset: 0;
+  z-index: -2;
+  background: color-mix(in srgb, var(--box-accent) 62%, transparent);
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c)
+  );
+}
+
+.folio-btn::after {
+  inset: 1px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--box-accent) 6%, var(--sheet-bg));
+  clip-path: polygon(
+    var(--c-in) 0,
+    calc(100% - var(--c-in)) 0,
+    100% var(--c-in),
+    100% calc(100% - var(--c-in)),
+    calc(100% - var(--c-in)) 100%,
+    var(--c-in) 100%,
+    0 calc(100% - var(--c-in)),
+    0 var(--c-in)
+  );
+}
+
+.dark .folio-btn {
+  color: var(--box-accent);
+}
+
+.folio-btn:hover {
+  color: var(--ruby);
+}
+
+.folio-btn:hover::before {
+  background: color-mix(in srgb, var(--ruby) 78%, transparent);
+}
+
+.folio-btn:hover::after {
+  background: color-mix(in srgb, var(--ruby) 8%, var(--sheet-bg));
+}
+
+.folio-btn:active {
+  transform: translateY(0.5px);
+}
+
+/* Jewel Enamel Tone Overrides (higher specificity than base box defaults) */
+:where(.folio-tag, .folio-plaque, .folio-btn)[data-tone="teal"] { --box-accent: var(--teal); }
+:where(.folio-tag, .folio-plaque, .folio-btn)[data-tone="gold"] { --box-accent: var(--gold); }
+:where(.folio-tag, .folio-plaque, .folio-btn)[data-tone="ruby"] { --box-accent: var(--ruby); }
+:where(.folio-tag, .folio-plaque, .folio-btn)[data-tone="plum"] { --box-accent: var(--plum); }
+
+/* Engraved Vita Ribbon Plaque (Homepage Title Folio) */
+.folio-vita-ribbon {
+  position: relative;
+  isolation: isolate;
+  --c: 7px;
+  --c-in: calc(var(--c) - 0.586px);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 1rem;
+  padding: 0.56rem 1.35rem 0.48rem;
+  line-height: 1;
+}
+
+.folio-vita-ribbon::before,
+.folio-vita-ribbon::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.folio-vita-ribbon::before {
+  inset: 0;
+  z-index: -2;
+  background: var(--rule-strong);
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c)
+  );
+}
+
+.folio-vita-ribbon::after {
+  inset: 1px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--gold) 5%, var(--sheet-bg));
+  clip-path: polygon(
+    var(--c-in) 0,
+    calc(100% - var(--c-in)) 0,
+    100% var(--c-in),
+    100% calc(100% - var(--c-in)),
+    calc(100% - var(--c-in)) 100%,
+    var(--c-in) 100%,
+    0 calc(100% - var(--c-in)),
+    0 var(--c-in)
+  );
+}
+
+/* Book-Catalogue Essay Row with Dotted Leader */
+.catalogue-row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.55rem 0;
+  transition: color 0.16s ease;
+}
+
+.catalogue-row::before {
+  content: "✦";
+  position: absolute;
+  left: -1.1rem;
+  top: 0.72rem;
+  font-size: 9px;
+  color: var(--ruby);
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  pointer-events: none;
+}
+
+.catalogue-row:hover::before {
+  opacity: 0.9;
+  transform: translateX(0);
+}
+
+.catalogue-leader {
+  flex: 1 1 1.5rem;
+  min-width: 1rem;
+  height: 1px;
+  align-self: baseline;
+  transform: translateY(-3px);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--gold) 55%, transparent) 1px, transparent 1.2px);
+  background-size: 6px 2px;
+  background-repeat: repeat-x;
+  opacity: 0.72;
+  transition: opacity 0.16s ease;
+}
+
+.catalogue-row:hover .catalogue-leader {
+  opacity: 1;
+}
+
+/* Clean Section Heading (Homepage Bands) */
+.section-rubric {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+/* Colophon Footer */
+.folio-colophon {
+  position: relative;
+  z-index: 10;
+}
+
+.colophon-crest {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 0.75rem;
+  background-color: var(--sheet-bg);
+}
+
+/* Compass-Constructed Pointed Arch Portrait (Mottos QuoteCard) */
+.pointed-arch-portrait {
+  position: relative;
+}
+
+.portrait-arch-img {
+  filter: sepia(0.24) contrast(1.04) saturate(0.84);
+  transition: filter 0.35s ease;
+}
+
+.quote-card-plate:hover .portrait-arch-img {
+  filter: sepia(0.04) contrast(1.02) saturate(1);
+}
+
+.dark .portrait-arch-img {
+  filter: sepia(0.2) contrast(1.06) brightness(0.92) saturate(0.84);
+}
+
+.dark .quote-card-plate:hover .portrait-arch-img {
+  filter: sepia(0) contrast(1.02) brightness(1) saturate(1);
 }
 
 /* ============================================================================
@@ -241,15 +853,27 @@ html.theme-revealing::view-transition-group(nav-active-rule) {
   }
 }
 
-/* Active navigation jewel gradient hairline (sits flush on navbar bottom rule) */
+/* Active navigation jewel gradient hairline — sits mathematically flush on <nav> bottom border */
 .nav-active-rule {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -21px;
+  left: -4px;
+  right: -4px;
+  bottom: -15px;
   height: 2px;
   background: linear-gradient(90deg, var(--teal), var(--gold), var(--ruby));
   pointer-events: none;
+}
+
+.nav-active-rule::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  background: var(--gold);
+  border: 1px solid var(--sheet-bg);
+  transform: translate(-50%, -50%) rotate(45deg);
 }
 
 /* Active Archive category jewel underline */
@@ -323,7 +947,7 @@ html.theme-revealing::view-transition-group(nav-active-rule) {
   line-height: 1.84;
   letter-spacing: 0.01em;
   margin-top: 0;
-  margin-bottom: 1.12em;
+  margin-bottom: 1.15em;
   text-wrap: pretty;
   text-spacing-trim: trim-start;
   text-autospace: normal;
@@ -337,6 +961,28 @@ html[lang="zh-cn"] .prose p {
   text-justify: inter-ideograph;
 }
 
+/* Illuminated Bohemian Drop Cap on the opening paragraph of articles */
+@media (min-width: 768px) {
+  .article-prose-body > p:first-of-type::first-letter {
+    float: left;
+    font-family: var(--font-display);
+    font-size: 2.85em;
+    line-height: 1;
+    font-weight: 600;
+    color: var(--ruby);
+    background: color-mix(in srgb, var(--gold) 10%, var(--sheet-sub));
+    border: 1px solid var(--rule-strong);
+    box-shadow: inset 0 0 0 2px var(--sheet-bg), inset 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent);
+    padding: 0.18em 0.22em 0.12em;
+    margin: 0.1em 0.34em 0.04em 0;
+  }
+
+  html[lang="zh-cn"] .article-prose-body > p:first-of-type::first-letter {
+    font-family: 'LXGW WenKai', 'Newsreader', Georgia, serif;
+    padding: 0.17em 0.2em 0.15em;
+  }
+}
+
 /* Subtle optical alignment between Newsreader and LXGW WenKai */
 .prose :where(p, li, td, th) .cjk {
   font-size: 0.97em;
@@ -345,8 +991,34 @@ html[lang="zh-cn"] .prose p {
 .prose ul,
 .prose ol {
   margin-top: 0.55em;
-  margin-bottom: 1.15em;
-  padding-left: 1.4em;
+  margin-bottom: 1.2em;
+  padding-left: 1.45em;
+}
+
+.prose ul {
+  list-style: none;
+  padding-left: 1.35em;
+}
+
+.prose ul > li {
+  position: relative;
+}
+
+.prose ul > li::before {
+  content: "◆";
+  position: absolute;
+  left: -1.22em;
+  top: 0.58em;
+  font-size: 0.44em;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.prose ul ul > li::before {
+  content: "◇";
+  font-size: 0.52em;
+  top: 0.52em;
+  color: var(--teal);
 }
 
 .prose li {
@@ -354,8 +1026,8 @@ html[lang="zh-cn"] .prose p {
   font-size: 16.5px;
   line-height: 1.8;
   letter-spacing: 0.01em;
-  margin-top: 0.3em;
-  margin-bottom: 0.3em;
+  margin-top: 0.32em;
+  margin-bottom: 0.32em;
   text-spacing-trim: trim-start;
   text-autospace: normal;
   font-feature-settings: "kern" 1, "liga" 1, "halt" 1;
@@ -376,7 +1048,7 @@ html[lang="zh-cn"] .prose p {
   margin-bottom: 0;
 }
 
-/* Book-style section headings: genuine bold cut, generous top air, zero underlines */
+/* Book-style section headings with delicate Bohemian hairline accents */
 .prose h2,
 .prose h3,
 .prose h4,
@@ -393,15 +1065,27 @@ html[lang="zh-cn"] .prose p {
 .prose h2 {
   font-size: 1.46rem;
   line-height: 1.35;
-  margin-top: 2.5em;
-  margin-bottom: 0.8em;
+  margin-top: 2.6em;
+  margin-bottom: 0.95em;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.prose h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 3.25rem;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ruby), var(--gold));
 }
 
 .prose h3 {
   font-size: 1.18rem;
   line-height: 1.4;
-  margin-top: 1.9em;
-  margin-bottom: 0.6em;
+  margin-top: 1.95em;
+  margin-bottom: 0.65em;
 }
 
 .prose h4 {
@@ -428,7 +1112,7 @@ html[lang="zh-cn"] .prose p {
 
 .prose :where(h2, h3, h4):hover .heading-anchor,
 .prose .heading-anchor:focus-visible {
-  opacity: 0.58;
+  opacity: 0.65;
 }
 
 .prose .heading-anchor:hover {
@@ -442,17 +1126,19 @@ html[lang="zh-cn"] .prose p {
   }
 }
 
-/* Airy editorial blockquote (disable Tailwind's injected curly quotes & justify rivers) */
+/* Airy editorial blockquote with double jewel rule */
 .prose blockquote {
+  position: relative;
   font-family: var(--font-wenkai);
   font-size: 16px;
   line-height: 1.82;
   font-style: italic;
   font-weight: 400;
-  margin-block: 1.5em;
-  padding: 0.35rem 0 0.35rem 1.25rem;
-  border-left: 2px solid var(--gold);
-  background: transparent;
+  margin-block: 1.65em;
+  padding: 0.55rem 0.75rem 0.55rem 1.45rem;
+  border-left: 2.5px solid var(--gold);
+  box-shadow: inset 3px 0 0 0 var(--sheet-bg), inset 4px 0 0 0 color-mix(in srgb, var(--teal) 35%, transparent);
+  background: color-mix(in srgb, var(--gold) 4%, transparent);
   color: var(--muted);
 }
 
@@ -481,15 +1167,22 @@ html[lang="zh-cn"] .prose p {
   font-family: var(--prose-italic-font);
 }
 
+/* Authentic Chinese book emphasis dots (着重号) instead of raw link-like crimson text */
 .prose em .cjk,
 .prose i .cjk {
   font-style: normal;
-  color: var(--ruby);
+  color: var(--heading);
+  text-emphasis: filled dot;
+  text-emphasis-position: under right;
+  text-emphasis-color: var(--ruby);
+  -webkit-text-emphasis: filled dot;
+  -webkit-text-emphasis-position: under;
+  -webkit-text-emphasis-color: var(--ruby);
 }
 
 .prose a {
   text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, var(--teal) 42%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--teal) 45%, transparent);
   text-underline-offset: 3px;
   transition: color 0.16s ease, text-decoration-color 0.16s ease;
 }
@@ -503,7 +1196,7 @@ html[lang="zh-cn"] .prose p {
   position: relative;
   border: 0;
   height: 1.5rem;
-  margin: 2.25rem auto;
+  margin: 2.4rem auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -525,13 +1218,72 @@ html[lang="zh-cn"] .prose p {
 .prose hr::after {
   content: "";
   position: absolute;
-  left: 18%;
-  right: 18%;
+  left: 16%;
+  right: 16%;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--rule-strong), transparent);
 }
 
-/* Quiet typographic inline code (no loud crimson highlight boxes) */
+/* Classical academic three-line tables (三线表) */
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.75em 0;
+  font-size: 0.94rem;
+  border-top: 1.5px solid var(--gold);
+  border-bottom: 1.5px solid var(--gold);
+}
+
+.prose thead {
+  border-bottom: 1px solid var(--rule-strong);
+  background: color-mix(in srgb, var(--gold) 6%, transparent);
+}
+
+.prose th {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--heading);
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+}
+
+.prose td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 65%, transparent);
+}
+
+.prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose tbody tr:hover {
+  background: color-mix(in srgb, var(--gold) 4.5%, transparent);
+}
+
+/* Archival Matting Frame for Article Images & Figures */
+.prose img:not(.frieze-light):not(.frieze-dark) {
+  display: block;
+  margin: 1.65em auto;
+  padding: 6px;
+  border: 1px solid var(--rule-strong);
+  background: var(--sheet-sub);
+  box-shadow: 0 6px 22px rgba(27, 17, 24, 0.08);
+}
+
+.prose figure {
+  margin: 1.85em auto;
+  text-align: center;
+}
+
+.prose figcaption {
+  margin-top: 0.55rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+/* Quiet typographic inline code */
 .prose code,
 .prose kbd,
 .prose samp {
@@ -539,10 +1291,10 @@ html[lang="zh-cn"] .prose p {
 }
 
 .prose :not(pre) > code {
-  padding: 0.1em 0.38em;
+  padding: 0.08em 0.36em;
   border-radius: 2px;
-  border: 1px solid color-mix(in srgb, var(--rule) 90%, transparent);
-  background: color-mix(in srgb, var(--ink) 4.5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rule) 95%, transparent);
+  background: color-mix(in srgb, var(--gold) 7%, var(--sheet-sub));
   color: var(--ink);
   font-size: 0.83em;
   font-weight: 400;
@@ -553,7 +1305,7 @@ html[lang="zh-cn"] .prose p {
   content: none;
 }
 
-/* Harmonize KaTeX inline math with prose x-height (down from bloated 1.21em) */
+/* Harmonize KaTeX inline math with prose x-height */
 .prose .katex {
   font-size: 1.05em;
 }
@@ -561,52 +1313,90 @@ html[lang="zh-cn"] .prose p {
 .prose .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.45rem 0;
-  margin: 1.25em 0;
+  padding: 0.5rem 0;
+  margin: 1.3em 0;
 }
 
 .prose .katex-display .katex {
   font-size: 1.12em;
 }
 
-/* Refined Editorial Admonitions */
+/* Classical Chamfered Marginalia Admonitions (exact Euclidean 8px octagon double-frame) */
 .admonition {
-  margin-block: 1.6em;
-  padding: 0.95rem 1.25rem;
-  border: 1px solid var(--rule);
-  border-left: 2.5px solid var(--ruby);
-  background-color: color-mix(in srgb, var(--ruby) 3.5%, var(--sheet-bg));
+  --ad-accent: var(--ruby);
+  --c: 8px;
+  --c-in: calc(var(--c) - 0.586px);
+  position: relative;
+  isolation: isolate;
+  margin-block: 1.75em;
+  padding: 1.05rem 1.4rem 1.1rem;
   font-family: var(--font-wenkai);
   font-style: normal;
   font-weight: 400;
   line-height: 1.8;
 }
 
+.admonition::before,
+.admonition::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.admonition::before {
+  inset: 0;
+  z-index: -2;
+  background: color-mix(in srgb, var(--ad-accent) 52%, var(--gold));
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c)
+  );
+}
+
+.admonition::after {
+  inset: 1px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--ad-accent) 4.5%, var(--sheet-bg));
+  clip-path: polygon(
+    var(--c-in) 0,
+    calc(100% - var(--c-in)) 0,
+    100% var(--c-in),
+    100% calc(100% - var(--c-in)),
+    calc(100% - var(--c-in)) 100%,
+    var(--c-in) 100%,
+    0 calc(100% - var(--c-in)),
+    0 var(--c-in)
+  );
+}
+
 .admonition-note {
-  border-left-color: var(--teal);
-  background-color: color-mix(in srgb, var(--teal) 4%, var(--sheet-bg));
+  --ad-accent: var(--teal);
 }
 
 .admonition-title {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  margin-bottom: 0.4rem;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--ad-accent) 26%, transparent);
   font-family: var(--font-display);
-  color: var(--ruby);
-  font-size: 0.82rem;
+  color: var(--ad-accent);
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-}
-
-.admonition-note .admonition-title {
-  color: var(--teal);
+  letter-spacing: 0.16em;
 }
 
 .admonition-icon {
   flex: none;
-  width: 0.98rem;
-  height: 0.98rem;
+  width: 0.95rem;
+  height: 0.95rem;
 }
 
 .admonition-content > :first-child { margin-top: 0; }
@@ -629,8 +1419,8 @@ html[lang="zh-cn"] .prose p {
 @media (min-width: 1200px) {
   .article-spread {
     display: grid;
-    grid-template-columns: 172px minmax(0, 710px) 218px;
-    gap: 2rem;
+    grid-template-columns: 176px minmax(0, 710px) 224px;
+    gap: 2.1rem;
     align-items: start;
     justify-content: center;
   }
@@ -644,8 +1434,8 @@ html[lang="zh-cn"] .prose p {
   .article-toc-col {
     display: block;
     position: sticky;
-    top: 4.5rem;
-    max-height: calc(100vh - 6.5rem);
+    top: 4.75rem;
+    max-height: calc(100vh - 6.75rem);
     overflow-y: auto;
     padding-right: 0.5rem;
   }
@@ -653,8 +1443,8 @@ html[lang="zh-cn"] .prose p {
 
 .toc-heading-label {
   font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.12em;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gold);
   margin-bottom: 0.75rem;
@@ -731,30 +1521,42 @@ html[lang="zh-cn"] .prose p {
   position: absolute;
   left: 0;
   right: 0;
-  padding: 0.2rem 0 0.25rem 0.8rem;
-  border-left: 1px solid var(--rule-strong);
+  padding: 0.35rem 0.55rem 0.4rem 0.85rem;
+  border-left: 1.5px solid var(--rule-strong);
+  border-top: 1px solid transparent;
+  border-bottom: 1px solid transparent;
   font-family: var(--font-wenkai);
   font-size: 13.5px;
-  line-height: 1.68;
+  line-height: 1.66;
   color: var(--muted);
-  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 }
 
 .sidenote-card.highlighted,
 .sidenote-card:hover {
   border-left-color: var(--ruby);
+  border-top-color: var(--rule);
+  border-bottom-color: var(--rule);
   color: var(--ink);
-  background: color-mix(in srgb, var(--gold) 5%, transparent);
-  padding-right: 0.5rem;
+  background: color-mix(in srgb, var(--gold) 6%, var(--sheet-tint));
 }
 
 .sidenote-num {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  padding: 0.08rem 0.25rem 0 0.2rem;
+  margin-right: 0.4rem;
+  border: 1px solid color-mix(in srgb, var(--ruby) 35%, transparent);
+  background: color-mix(in srgb, var(--ruby) 6%, transparent);
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 600;
+  font-size: 11.5px;
+  line-height: 1;
   color: var(--ruby);
-  margin-right: 0.35rem;
 }
 
 .sidenote-card p {
@@ -796,19 +1598,22 @@ html[lang="zh-cn"] .prose p {
   }
 }
 
+/* Superscript footnote ref — zero line-height distortion */
 .prose sup:has(a[data-footnote-ref]) {
+  position: relative;
+  top: -0.38em;
   line-height: 0;
-  vertical-align: super;
+  vertical-align: baseline;
 }
 
 .prose a[data-footnote-ref] {
   display: inline-block;
-  padding: 0 0.08rem 0 0.06rem;
+  padding: 0 0.1rem;
   color: var(--ruby);
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 600;
-  font-size: 0.88em;
+  font-size: 0.78em;
   text-decoration: none;
   transition: color 0.16s ease;
 }
@@ -839,19 +1644,19 @@ html[lang="zh-cn"] .prose p {
 .bohemian-frieze {
   display: flex;
   justify-content: center;
-  margin: 1.35rem auto 1.9rem;
+  margin: 1.45rem auto 2rem;
   pointer-events: none;
   user-select: none;
 }
 
 .bohemian-frieze.colophon {
-  margin: 3rem auto 0.5rem;
-  opacity: 0.9;
+  margin: 3rem auto 0.75rem;
+  opacity: 0.92;
 }
 
 .bohemian-frieze img {
   height: auto;
-  width: min(440px, 88%);
+  width: min(460px, 88%);
 }
 
 .bohemian-frieze .frieze-light {
@@ -871,10 +1676,10 @@ html[lang="zh-cn"] .prose p {
 }
 
 .bohemian-frieze.colophon img {
-  width: min(290px, 66%);
+  width: min(300px, 68%);
 }
 
-/* Ornament Rule */
+/* Ornament Rule (kept for lightweight inline usage) */
 .ornament-rule {
   display: flex;
   align-items: center;

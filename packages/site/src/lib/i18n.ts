@@ -22,9 +22,9 @@ export function getMessages(locale: Locale) {
 }
 
 export const LANG_OPTIONS = [
-  { value: 'en' as const, name: 'English', icon: '🇬🇧' },
-  { value: 'zh-cn' as const, name: '简体中文', icon: '🇨🇳' },
-  { value: 'ja' as const, name: '日本語', icon: '🇯🇵' },
+  { value: 'en' as const, name: 'English', icon: 'EN' },
+  { value: 'zh-cn' as const, name: '简体中文', icon: '中' },
+  { value: 'ja' as const, name: '日本語', icon: '日' },
 ];
 
 /** Strip static `.html` suffix and trailing slashes for clean canonical paths. */
